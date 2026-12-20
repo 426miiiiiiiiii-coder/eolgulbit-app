@@ -1,0 +1,26 @@
+{
+  "name": "얼굴빛에스테틱",
+  "short_name": "얼굴빛",
+  "description": "얼굴빛에스테틱 샵 운영 (예약·고객·매출·차트)",
+  "lang": "ko",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#162238",
+  "theme_color": "#162238",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
