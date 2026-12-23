@@ -7,7 +7,7 @@
  *   그 밖의 정적 파일은 캐시 우선.
  * · 다른 출처(script.google.com 등) 요청은 가로채지 않고 브라우저가 그대로 보낸다.
  */
-const CACHE_NAME = 'eolgulbit-shell-v1';
+const CACHE_NAME = 'eolgulbit-shell-v2';
 const SHELL_FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

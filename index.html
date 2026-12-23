@@ -3854,6 +3854,22 @@ https://m.booking.naver.com/booking/13/bizes/1677944?theme=place&entry=pll&lang=
     load();
   })();
 
+  // [FIX] data-close 버튼 및 배경 탭으로 모달 닫기 (휴무설정·제품판매·예약시간옮기기 공통)
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-close]") : null;
+    if (btn) {
+      var id = btn.getAttribute("data-close");
+      var el = id && document.getElementById(id);
+      if (el) el.classList.remove("open");
+      return;
+    }
+    if (e.target && e.target.classList && e.target.classList.contains("modal-bg")) {
+      if (e.target.id === "holidayModal" || e.target.id === "prodModal" || e.target.id === "quickMoveModal") {
+        e.target.classList.remove("open");
+      }
+    }
+  });
+
   // [PWA] Service Worker 등록 (오프라인 껍데기 캐시 · 데이터는 항상 /exec 에서)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
