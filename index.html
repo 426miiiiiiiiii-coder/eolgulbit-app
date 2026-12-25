@@ -2316,6 +2316,30 @@
     document.getElementById("bkTime").value = bk ? bk.time : (defTime||"11:00");
     document.getElementById("bkMemberType").value = bk ? (bk.memberType||"회원") : "회원";
     document.getElementById("bkPrice").value = bk ? bk.price : 90000;
+    // [v4] 관리 프로그램: 예약에 저장된 서비스명을 드롭다운에 반영한다.
+    //  예전에는 열 때마다 목록 첫 항목 `정돈(결) (60분 · 90,000원)`이 그대로 보여
+    //  `VIP 프라이빗 멤버스 케어` 같은 네이버 상품명 예약이 60분 프로그램처럼 보였고,
+    //  그대로 저장하면 서비스명이 `정돈(결)`로 덮였다.
+    (function () {
+      const svcSel = document.getElementById("bkService");
+      Array.from(svcSel.querySelectorAll('option[data-tmp-svc="1"]')).forEach(o => o.remove());
+      const savedSvc = (bk && !blockFlag) ? String(bk.serviceName || bk.service || "").trim() : "";
+      if (savedSvc) {
+        const hitOpt = Array.from(svcSel.options).find(o => o.value.split("|")[0] === savedSvc);
+        if (hitOpt) {
+          svcSel.value = hitOpt.value;
+        } else {
+          const tmpOpt = document.createElement("option");
+          tmpOpt.value = savedSvc + "|0|0|" + (Number(bk.duration) || 120);
+          tmpOpt.textContent = savedSvc;
+          tmpOpt.setAttribute("data-tmp-svc", "1");
+          svcSel.appendChild(tmpOpt);
+          svcSel.value = tmpOpt.value;
+        }
+      } else if (svcSel.selectedIndex < 0) {
+        svcSel.selectedIndex = 0;
+      }
+    })();
     bkDurManual = false;
     const naverBk = !!bk && !blockFlag && (String(bk.id||"").startsWith("bk_naver_") || bk.source === "네이버예약");
     // 네이버예약 건은 120분 고정 기본값 (원장님이 수동 저장한 durManual 기록이 있으면 그 값 유지)
