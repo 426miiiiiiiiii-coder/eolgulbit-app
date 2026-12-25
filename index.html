@@ -1294,9 +1294,10 @@
     updateBkTimeBox();
     updateBkHints();
   }
+  let bkDurManual = false; // 원장님이 이 모달에서 소요 시간·마감 시간을 직접 바꿨는지
   document.getElementById("bkTime").addEventListener("change", () => { syncEndFromDuration(); updateBkHints(); });
-  document.getElementById("bkDuration").addEventListener("change", () => { syncEndFromDuration(); });
-  document.getElementById("bkEndTime").addEventListener("change", syncDurationFromEnd);
+  document.getElementById("bkDuration").addEventListener("change", () => { bkDurManual = true; syncEndFromDuration(); });
+  document.getElementById("bkEndTime").addEventListener("change", () => { bkDurManual = true; syncDurationFromEnd(); });
 
   let curDate = new Date();
   let calView = "week";
@@ -2032,11 +2033,26 @@
 
   // Booking Modal logic
   const bkModal = document.getElementById("bkModal");
+  // 네이버예약 건인지: id가 bk_naver_로 시작하거나 유입 경로가 '네이버예약' (개인일정 마감은 제외)
+  function isNaverBkCtx() {
+    if (isBlockMode) return false;
+    const st = document.getElementById("bkStatus").value || "";
+    const nm = document.getElementById("bkName").value || "";
+    if (st === "예약마감" || nm.includes("개인일정") || nm.includes("시간 마감")) return false;
+    const id = document.getElementById("bkId").value || "";
+    const src = document.getElementById("bkSource").value || "";
+    return id.startsWith("bk_naver_") || src === "네이버예약";
+  }
   function syncServicePrice() {
     const p = document.getElementById("bkService").value.split("|");
     const non = document.getElementById("bkMemberType").value === "비회원";
     if (Number(p[1])>0 || p[0].includes("마감")) document.getElementById("bkPrice").value = non ? Number(p[2]||p[1]) : Number(p[1]);
-    if (Number(p[3])>0) document.getElementById("bkDuration").value = p[3];
+    if (isNaverBkCtx()) {
+      // 네이버예약은 프로그램과 무관하게 120분 유지 (원장님이 직접 바꾼 값은 존중)
+      if (!bkDurManual) ensureDurationOption(120);
+    } else if (Number(p[3])>0) {
+      document.getElementById("bkDuration").value = p[3];
+    }
     syncEndFromDuration();
   }
   document.getElementById("bkService").addEventListener("change", syncServicePrice);
@@ -2300,7 +2316,10 @@
     document.getElementById("bkTime").value = bk ? bk.time : (defTime||"11:00");
     document.getElementById("bkMemberType").value = bk ? (bk.memberType||"회원") : "회원";
     document.getElementById("bkPrice").value = bk ? bk.price : 90000;
-    ensureDurationOption(bk ? Number(bk.duration||90) : 90);
+    bkDurManual = false;
+    const naverBk = !!bk && !blockFlag && (String(bk.id||"").startsWith("bk_naver_") || bk.source === "네이버예약");
+    // 네이버예약 건은 120분 고정 기본값 (원장님이 수동 저장한 durManual 기록이 있으면 그 값 유지)
+    ensureDurationOption(bk ? (naverBk ? (bk.durManual ? (Number(bk.duration)||120) : 120) : Number(bk.duration||90)) : 90);
     syncEndFromDuration();
     const payStr = bk ? (bk.pay || bk.payMethod || "선결제 차감") : "선결제 차감";
     document.getElementById("bkPay").value = payStr;
@@ -2341,7 +2360,11 @@
       if (warnEl && warnEl.scrollIntoView) warnEl.scrollIntoView({ block: "center" });
       return null;
     }
-    const durMin = pair.dur;
+    const saveSource = document.getElementById("bkSource").value || "";
+    const saveName = document.getElementById("bkName").value || "";
+    const saveBlock = isBlockMode || (stOverride || document.getElementById("bkStatus").value) === "예약마감" || saveName.includes("개인일정") || saveName.includes("시간 마감");
+    const isNaverSave = !saveBlock && (existingId.startsWith("bk_naver_") || saveSource === "네이버예약");
+    const durMin = (isNaverSave && !bkDurManual) ? 120 : pair.dur;
     const rep = existingId ? 1 : Number(document.getElementById("bkRepeat").value || 1);
     let firstObj = null;
     for (let w = 0; w < rep; w++) {
@@ -2358,6 +2381,7 @@
         serviceName: document.getElementById("bkService").value.split("|")[0],
         memberType: document.getElementById("bkMemberType").value,
         duration: durMin,
+        durManual: bkDurManual || undefined,
         price: Number(document.getElementById("bkPrice").value||0),
         pay: document.getElementById("bkPay").value,
         prepaidPart: Number(document.getElementById("bkPrepaidPart").value||0),
@@ -3721,6 +3745,7 @@ https://m.booking.naver.com/booking/13/bizes/1677944?theme=place&entry=pll&lang=
               cur.time = item.time || cur.time;
               touched = true;
             }
+            if (!cur.durManual && Number(cur.duration) !== 120) { cur.duration = 120; touched = true; }
           }
         }
         if (touched) { localStorage.setItem(found.key, JSON.stringify(cur)); changed += 1; }
@@ -3734,6 +3759,7 @@ https://m.booking.naver.com/booking/13/bizes/1677944?theme=place&entry=pll&lang=
       obj.custNo = obj.custNo || "";
       obj.phone = obj.phone || "";
       obj.source = "네이버예약";
+      if (!Number(obj.duration)) obj.duration = 120; // 네이버예약 기본 소요 시간 2시간
       obj.status = obj.status || "예약확정";
       localStorage.setItem(item.id, JSON.stringify(obj));
       created += 1;
