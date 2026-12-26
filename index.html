@@ -347,11 +347,9 @@
   /* Inner container for Customers & Sales */
   .container { max-width: 100%; margin: 12px auto; padding: 0 12px; }
   #custList { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .sales-grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 640px) {
     .container { padding: 0 18px; }
     #custList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .sales-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   }
   @media (min-width: 1040px) {
     #custList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -482,6 +480,24 @@
   .rev-pill.on { background: #FAF7F2; border-color: #C59B5F; }
   .rev-pill.on b { color: #9E7742; }
   .rev-pill.prepaid { background: #F1F4F9; border-color: #CBD5E1; }
+  .rev-chip.charge-detail { flex: 1 1 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(229,201,155,0.3); border-radius: 12px; color: #F3E4CC; font-weight: 600; line-height: 1.45; }
+  /* [v6] 회원권 충전 결제수단 (카드 · 계좌이체 · 현금) 세그먼트 */
+  .pay-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 9px; }
+  .pay-opt { width: 100%; background: #F9FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 9px 4px; font-size: 12.5px; font-weight: 700; font-family: inherit; color: var(--muted); cursor: pointer; letter-spacing: -0.01em; }
+  .pay-opt.active { background: #162238; border-color: #C59B5F; color: #E7C391; box-shadow: 0 2px 6px rgba(22,34,56,0.18); }
+  .pay-badge { display: inline-block; background: #EDF2F8; color: #162238; border: 1px solid #CBD5E1; font-size: 10px; font-weight: 800; padding: 0 5px; border-radius: 5px; margin: 0 2px; vertical-align: 1px; line-height: 1.5; }
+  .pay-badge.none { background: #F7F5F0; color: #8A7E7B; border-color: #E5DFD6; font-weight: 700; }
+  /* [v6] 매출 월 이동 · 상세 목록 */
+  .rev-month-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 10px; }
+  .rev-month-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(229,201,155,0.5); background: rgba(255,255,255,0.1); color: #F3E4CC; font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .rev-month-btn:active { background: rgba(255,255,255,0.22); }
+  .rev-month-lbl { min-width: 124px; text-align: center; font-size: 15px; font-weight: 800; color: #FAF7F2; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+  .stat-box.tap { cursor: pointer; position: relative; transition: transform 0.08s ease; }
+  .stat-box.tap:active { transform: scale(0.97); }
+  .stat-tap { color: #E7C391; font-weight: 800; }
+  .rev-detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .rev-detail-amts { flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
+  .rev-detail-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
   .rev-trend-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
   .rev-trend-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .rev-trend-row { display: grid; grid-template-columns: 30px 1fr; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); }
@@ -614,24 +630,23 @@
           <h2 style="margin:0;">EOLGULBIT · 매출 · 정산 현황</h2>
           <button type="button" class="btn-sm" id="btnOpenProdModal" style="background:#C59B5F;color:#162238;border-color:#E5C99B;font-weight:800;">+ 제품 판매</button>
         </div>
+        <div class="rev-month-nav">
+          <button type="button" class="rev-month-btn" id="salesMonthPrev" aria-label="이전 달">◀</button>
+          <div class="rev-month-lbl" id="salesMonthLabel">2026년 12월</div>
+          <button type="button" class="rev-month-btn" id="salesMonthNext" aria-label="다음 달">▶</button>
+        </div>
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-val" id="salesCareMonth">0원</div><div class="stat-lbl">이번 달 케어매출</div><div class="stat-sub">시술 소진</div></div>
-          <div class="stat-box"><div class="stat-val" id="salesPayMonth">0원</div><div class="stat-lbl">이번 달 결제매출</div><div class="stat-sub">실제 입금</div></div>
+          <div class="stat-box tap" id="salesCareBox" role="button" tabindex="0"><div class="stat-val" id="salesCareMonth">0원</div><div class="stat-lbl">케어매출</div><div class="stat-sub">시술 소진 · <span class="stat-tap">목록 ›</span></div></div>
+          <div class="stat-box tap" id="salesPayBox" role="button" tabindex="0"><div class="stat-val" id="salesPayMonth">0원</div><div class="stat-lbl">결제매출</div><div class="stat-sub">실제 입금 · <span class="stat-tap">목록 ›</span></div></div>
           <div class="stat-box"><div class="stat-val" id="salesPrepaid">0원</div><div class="stat-lbl">총 선결제 잔액</div></div>
         </div>
         <div id="salesPrevCompare" style="font-size:12px;color:rgba(250,247,242,0.82);margin-bottom:8px;line-height:1.65;"></div>
         <div id="salesBreakdown" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
       </div>
       <div class="card" id="salesClosingCard" style="margin-bottom:12px;"></div>
-      <div class="sales-grid-2">
-        <div class="card">
-          <h2>최근 6개월 케어 · 결제매출 추이</h2>
-          <div id="salesMonthlyChart"></div>
-        </div>
-        <div class="card">
-          <h2>이번 달 인기 프로그램 TOP 5</h2>
-          <div id="salesTopServices"></div>
-        </div>
+      <div class="card">
+        <h2>최근 6개월 케어 · 결제매출 추이</h2>
+        <div id="salesMonthlyChart"></div>
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -644,6 +659,14 @@
         <h2>최근 시술 완료 · 결제 내역</h2>
         <div id="salesHistory"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SALES DETAIL (케어매출 · 결제매출 상세) -->
+  <div class="modal-bg" id="salesDetailModal">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 id="salesDetailTitle">매출 상세</h3><button class="btn-sm" id="salesDetailClose" type="button" data-close="salesDetailModal">닫기</button></div>
+      <div id="salesDetailBody"></div>
     </div>
   </div>
 
@@ -753,6 +776,15 @@
         <div class="row2" style="margin-bottom:0;">
           <div><span class="lbl">충전 금액 (원)</span><input type="number" id="bkNewMemAmt" value="500000" step="10000" style="margin-bottom:0;" /></div>
           <div><span class="lbl">유효기간</span><input type="date" id="bkNewMemExpiry" style="margin-bottom:0;" /></div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="lbl" style="margin-bottom:4px;">결제수단</span>
+          <div class="pay-seg" data-input="bkNewMemPay" id="bkNewMemPaySeg" style="margin-bottom:0;">
+            <button type="button" class="pay-opt active" data-pay="카드" aria-pressed="true">카드</button>
+            <button type="button" class="pay-opt" data-pay="계좌이체" aria-pressed="false">계좌이체</button>
+            <button type="button" class="pay-opt" data-pay="현금" aria-pressed="false">현금</button>
+          </div>
+          <input type="hidden" id="bkNewMemPay" value="카드" />
         </div>
       </div>
       <div id="splitPayRow" style="display:none;">
@@ -881,6 +913,13 @@
         <button class="btn-sm t-preset" data-amt="3000000" type="button">+300만</button>
       </div>
       <span class="lbl">추가 금액 (원)</span><input type="number" id="topupAmt" value="500000" step="10000" />
+      <span class="lbl">결제수단</span>
+      <div class="pay-seg" data-input="topupPay" id="topupPaySeg">
+        <button type="button" class="pay-opt active" data-pay="카드" aria-pressed="true">카드</button>
+        <button type="button" class="pay-opt" data-pay="계좌이체" aria-pressed="false">계좌이체</button>
+        <button type="button" class="pay-opt" data-pay="현금" aria-pressed="false">현금</button>
+      </div>
+      <input type="hidden" id="topupPay" value="카드" />
       <span class="lbl">유효기간 연장 (선택)</span><input type="date" id="topupExpiry" />
       <button class="btn-green" id="topupConfirm" type="button" style="width:100%;">잔액에 더하기</button>
     </div>
@@ -1261,6 +1300,24 @@
   function fmtWon(n) { return Number(n||0).toLocaleString("ko-KR"); }
   function toMin(hhmm) { const [h,m]=(hhmm||"10:00").split(":").map(Number); return h*60+(m||0); }
   function minToStr(m) { return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+
+  // [v6] 회원권 충전 결제수단 (카드 / 계좌이체 / 현금) 세그먼트 컨트롤
+  const PAY_CHOICES = ["카드", "계좌이체", "현금"];
+  function paySegSet(inputId, val) {
+    const v = PAY_CHOICES.includes(val) ? val : "카드";
+    const inp = document.getElementById(inputId);
+    if (inp) inp.value = v;
+    document.querySelectorAll('.pay-seg[data-input="' + inputId + '"] .pay-opt').forEach(btn => {
+      const on = btn.dataset.pay === v;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".pay-seg").forEach(seg => {
+    seg.querySelectorAll(".pay-opt").forEach(btn => {
+      btn.addEventListener("click", () => paySegSet(seg.dataset.input, btn.dataset.pay));
+    });
+  });
 
   // ---- 시작·마감 시간 연동 -------------------------------------------------
   function bkEndStr(b) { return endLabel(toMin(b.time) + Number(b.duration || 90)); }
@@ -1911,7 +1968,7 @@
       const b1=document.createElement("button"); b1.type="button"; b1.className="btn-blue"; b1.textContent="- 차감";
       b1.onclick=()=>{ document.getElementById("deductCid").value=c.id; document.getElementById("deductTitle").textContent=c.name+"님 차감"; document.getElementById("deductModal").classList.add("open"); };
       const b2=document.createElement("button"); b2.type="button"; b2.className="btn-green"; b2.textContent="+ 충전";
-      b2.onclick=()=>{ document.getElementById("topupCid").value=c.id; document.getElementById("topupTitle").textContent=c.name+"님 충전"; document.getElementById("topupModal").classList.add("open"); };
+      b2.onclick=()=>{ document.getElementById("topupCid").value=c.id; document.getElementById("topupTitle").textContent=c.name+"님 충전"; paySegSet("topupPay", "카드"); document.getElementById("topupModal").classList.add("open"); };
       const b3=document.createElement("button"); b3.type="button"; b3.className="btn-sm"; b3.textContent="이력";
       b3.onclick=()=>{
         document.getElementById("histTitle").textContent=c.name+"님 이력";
@@ -1919,8 +1976,16 @@
         const myBks=bookings.filter(b=>b.name===c.name||(c.custNo&&b.custNo===c.custNo)).reverse();
         const myProds=loadProducts().filter(p=>p.custName===c.name||(c.custNo&&p.custNo===c.custNo));
         const ledger=(c.history||[]).slice().reverse();
+        const ledgerRow = x => {
+          const pm = String(x.payMethod || "").trim();
+          const okPm = PAY_CHOICES.includes(pm) ? pm : "";
+          const badge = okPm ? ` <span class="pay-badge">${okPm}</span>` : "";
+          let dsc = String(x.desc || "");
+          if (okPm) dsc = dsc.replace(" (" + okPm + ")", "");
+          return `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);">${x.date} · ${x.type}${badge} ${fmtWon(x.amt)}원${dsc ? " (" + dsc + ")" : ""}</div>`;
+        };
         let h=`<div style="font-weight:700;font-size:12.5px;margin-bottom:4px;">선결제 내역</div>`
-          +(ledger.length?ledger.map(x=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);">${x.date} · ${x.type} ${fmtWon(x.amt)}원 (${x.desc})</div>`).join(""):"<div style='font-size:12px;color:var(--muted);'>없음</div>")
+          +(ledger.length?ledger.map(ledgerRow).join(""):"<div style='font-size:12px;color:var(--muted);'>없음</div>")
           +`<div style="font-weight:700;font-size:12.5px;margin:10px 0 4px;">홈케어 제품 구매 (${myProds.length}건)</div>`
           +(myProds.length?myProds.map(p=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);">${p.date} · <b>${p.productName}</b> ×${p.qty||1} · ${fmtWon(p.price)}원 (${p.payMethod})</div>`).join(""):"<div style='font-size:12px;color:var(--muted);'>없음</div>")
           +`<div style="font-weight:700;font-size:12.5px;margin:10px 0 4px;">예약 내역</div>`
@@ -1966,13 +2031,22 @@
     return sn === "제품" || sn === "제품판매";
   }
   function revDigits(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+  function revNormPay(pm) {
+    const s = String(pm || "").trim();
+    return (s === "카드" || s === "계좌이체" || s === "현금") ? s : "미지정";
+  }
+  function revEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
   function revAddDay(idx, ds) {
-    if (!idx[ds]) idx[ds] = { care: 0, careCnt: 0, prepaid: 0, charge: 0, card: 0, transfer: 0, cash: 0, product: 0 };
+    if (!idx[ds]) idx[ds] = { care: 0, careCnt: 0, prepaid: 0, charge: 0, card: 0, transfer: 0, cash: 0, product: 0, chargeCard: 0, chargeTransfer: 0, chargeCash: 0, chargeNone: 0 };
     return idx[ds];
   }
   function buildRevenueIndex(bookings, customers, products) {
     const idx = {};                 // "YYYY-MM-DD" → 일별 버킷
     const chargeByBkId = {};        // 회원권 신규/충전 예약 id → 충전 금액
+    const chargePayByBkId = {};     // [v6] 회원권 신규/충전 예약 id → 충전 결제수단 (카드/계좌이체/현금/미지정)
+    const payRows = [];             // [v6] 결제매출 상세 목록 — pay 합계와 같은 금액을 건별로 담는다
     const memBookings = [];
 
     // 1) 시술완료 예약 → 케어매출 · 1회 결제(카드/계좌이체/현금 · 복합결제)
@@ -2005,7 +2079,16 @@
         // NPay · 미결제 · 미수 · 회차권 차감 · 미기록 → 입금 확인 불가로 결제매출에서 제외
       }
       d.prepaid += prepaid;
-      ext.forEach(([k, amt]) => { if (amt > 0) d[k] += amt; });
+      ext.forEach(([k, amt]) => {
+        if (amt <= 0) return;
+        d[k] += amt;
+        payRows.push({
+          date: ds, time: String(b.time || ""), name: b.name || "고객님",
+          kind: prodSvc ? "제품" : "1회 관리",
+          payMethod: k === "card" ? "카드" : k === "transfer" ? "계좌이체" : "현금",
+          amt
+        });
+      });
     });
 
     // 2) 회원권 신규/충전 예약 + 고객 history '충전' → 결제매출(회원권 충전)
@@ -2017,6 +2100,15 @@
       (b.name && c.name === b.name) ||
       (b.phone && c.phone && revDigits(c.phone) && revDigits(c.phone) === revDigits(b.phone))
     );
+    // [v6] 회원권 충전 결제수단별 상세 — charge 합계에 들어간 금액을 수단별로 나누어 담는다(이중 합산 없음).
+    const revChargePayKey = (pm) => {
+      const p = revNormPay(pm);
+      if (p === "카드") return "chargeCard";
+      if (p === "계좌이체") return "chargeTransfer";
+      if (p === "현금") return "chargeCash";
+      return "chargeNone";
+    };
+    const revAddCharge = (d, amt, pm) => { d.charge += amt; d[revChargePayKey(pm)] += amt; };
     const memKey = (b) => { const c = findCust(b); return b.date + "|" + (c ? c.id : "name:" + (b.name || "")); };
     const memMap = {};
     memBookings.forEach(b => { memMap[memKey(b)] = b; });
@@ -2030,10 +2122,19 @@
         const mk = ds + "|" + c.id;
         const d = revAddDay(idx, ds);
         if (memMap[mk]) {
-          if (!usedMem[mk]) { usedMem[mk] = true; chargeByBkId[memMap[mk].id] = amt; d.charge += amt; }
+          if (!usedMem[mk]) {
+            usedMem[mk] = true;
+            const pm = revNormPay(h.payMethod || memMap[mk].chargePayMethod);
+            chargeByBkId[memMap[mk].id] = amt;
+            chargePayByBkId[memMap[mk].id] = pm;
+            revAddCharge(d, amt, pm);
+            payRows.push({ date: ds, time: "", name: c.name || memMap[mk].name || "고객님", kind: "회원권 충전", payMethod: pm, amt, bkId: memMap[mk].id });
+          }
           return; // 같은 날 재저장으로 쌓인 중복 충전 내역은 건너뜀
         }
-        d.charge += amt;
+        const pm = revNormPay(h.payMethod);
+        revAddCharge(d, amt, pm);
+        payRows.push({ date: ds, time: "", name: c.name || "고객님", kind: "회원권 충전", payMethod: pm, amt });
       });
     });
     memBookings.forEach(b => {
@@ -2041,8 +2142,11 @@
       if (usedMem[mk]) return;
       usedMem[mk] = true;
       const amt = Math.max(0, Number(b.chargeAmt != null ? b.chargeAmt : (b.price || 0)));
+      const pm = revNormPay(b.chargePayMethod);
       chargeByBkId[b.id] = amt;
-      revAddDay(idx, b.date).charge += amt;
+      chargePayByBkId[b.id] = pm;
+      revAddCharge(revAddDay(idx, b.date), amt, pm);
+      payRows.push({ date: String(b.date || ""), time: String(b.time || ""), name: b.name || "고객님", kind: "회원권 충전", payMethod: pm, amt, bkId: b.id });
     });
 
     // 3) 홈케어 제품 판매 → 결제매출(카드/계좌이체/현금). 선결제 차감은 새로 입금된 돈이 아님
@@ -2056,32 +2160,135 @@
       if (pm === "카드") { d.card += amt; d.product += amt; }
       else if (pm === "계좌이체") { d.transfer += amt; d.product += amt; }
       else if (pm === "현금") { d.cash += amt; d.product += amt; }
+      else return;
+      payRows.push({ date: ds, time: "", name: p.custName || "비회원", kind: "제품", payMethod: pm, amt });
     });
 
-    return { idx, chargeByBkId };
+    return { idx, chargeByBkId, chargePayByBkId, payRows };
   }
   function revSumDay(revIdx, dateFilter) {
-    const t = { care: 0, careCnt: 0, prepaid: 0, charge: 0, card: 0, transfer: 0, cash: 0, product: 0, pay: 0 };
+    const t = { care: 0, careCnt: 0, prepaid: 0, charge: 0, card: 0, transfer: 0, cash: 0, product: 0, chargeCard: 0, chargeTransfer: 0, chargeCash: 0, chargeNone: 0, pay: 0 };
     Object.keys(revIdx.idx).forEach(ds => {
       if (!dateFilter(ds)) return;
       const d = revIdx.idx[ds];
       t.care += d.care; t.careCnt += d.careCnt; t.prepaid += d.prepaid;
       t.charge += d.charge; t.card += d.card; t.transfer += d.transfer; t.cash += d.cash; t.product += d.product;
+      t.chargeCard += d.chargeCard; t.chargeTransfer += d.chargeTransfer; t.chargeCash += d.chargeCash; t.chargeNone += d.chargeNone;
     });
     t.pay = t.charge + t.card + t.transfer + t.cash;
     return t;
   }
 
+  // [v6] 매출 탭 — 월 선택(salesYm) · 상세 목록 모달 · 오늘 마감 정산
+  let salesYm = ""; // 보고 있는 달 (YYYY-MM). 달력 curDate와 독립, 기본값은 실제 이번 달
+  function salesYmLabel(ym) {
+    const p = String(ym || "").split("-");
+    return p.length === 2 ? `${p[0]}년 ${Number(p[1])}월` : String(ym || "");
+  }
+  function salesYmShift(delta) {
+    const base = /^\d{4}-\d{2}$/.test(salesYm) ? salesYm : fmtDate(new Date()).slice(0, 7);
+    const [yy, mm] = base.split("-").map(Number);
+    const d = new Date(yy, mm - 1 + delta, 1);
+    salesYm = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    renderSales();
+  }
+  function salesCareRows(bookings, ym) {
+    const rows = [];
+    (bookings || []).forEach(b => {
+      if ((b.status || "") !== "시술완료") return;
+      const ds = String(b.date || "");
+      if (!ds.startsWith(ym)) return;
+      if (revIsPersonal(b) || revIsProductSvc(b)) return;
+      const payStr = String(b.pay || b.payMethod || "").trim();
+      if (payStr === "회원권 신규/충전") return;
+      rows.push({ date: ds, time: String(b.time || ""), name: b.name || "고객님", program: b.serviceName || b.service || "기타", pay: payStr || "미기록", amt: Math.max(0, Number(b.price || 0)) });
+    });
+    rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    return rows;
+  }
+  function openSalesDetail(kind) {
+    const { bookings, customers } = loadAll();
+    const products = loadProducts();
+    const ym = /^\d{4}-\d{2}$/.test(salesYm) ? salesYm : fmtDate(new Date()).slice(0, 7);
+    const revIdx = buildRevenueIndex(bookings, customers, products);
+    const titleEl = document.getElementById("salesDetailTitle");
+    const bodyEl = document.getElementById("salesDetailBody");
+    let rows = [];
+    if (kind === "care") {
+      rows = salesCareRows(bookings, ym);
+      titleEl.textContent = `${salesYmLabel(ym)} 케어매출 상세`;
+    } else {
+      rows = (revIdx.payRows || []).filter(r => String(r.date || "").startsWith(ym))
+        .slice().sort((a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))));
+      titleEl.textContent = `${salesYmLabel(ym)} 결제매출 상세`;
+    }
+    const total = rows.reduce((s, r) => s + Number(r.amt || 0), 0);
+    const badge = (pm) => {
+      const p = revNormPay(pm);
+      return `<span class="pay-badge${p === "미지정" ? " none" : ""}">${p}</span>`;
+    };
+    const groupLines = [];
+    if (rows.length) {
+      if (kind === "care") {
+        const g = {};
+        rows.forEach(r => { const k = r.pay || "미기록"; g[k] = (g[k] || 0) + r.amt; });
+        groupLines.push(Object.entries(g).map(([k, v]) => `${revEsc(k)} ${fmtWon(v)}원`).join(" · "));
+      } else {
+        const g = {};
+        rows.forEach(r => { const k = r.kind || "기타"; g[k] = (g[k] || 0) + r.amt; });
+        groupLines.push(Object.entries(g).map(([k, v]) => `${revEsc(k)} ${fmtWon(v)}원`).join(" · "));
+        if (g["회원권 충전"]) {
+          const cpm = {};
+          rows.filter(r => r.kind === "회원권 충전").forEach(r => { const k = revNormPay(r.payMethod); cpm[k] = (cpm[k] || 0) + r.amt; });
+          groupLines.push("충전 수단 — " + ["카드", "계좌이체", "현금", "미지정"].map(k => `${k} ${fmtWon(cpm[k] || 0)}원`).join(" · "));
+        }
+      }
+    }
+    const rowsHtml = rows.length ? rows.map(r => {
+      const md = r.date.slice(5).replace("-", "/");
+      const tm = r.time ? ` ${r.time}` : "";
+      if (kind === "care") {
+        return `<div class="rev-detail-row">
+          <div style="min-width:0;">
+            <div style="font-size:12.5px;font-weight:800;color:#162238;">${md}${tm} · ${revEsc(r.name)}</div>
+            <div class="rev-detail-sub">${revEsc(r.program)} · ${revEsc(r.pay)}</div>
+          </div>
+          <div class="rev-detail-amts" style="font-size:13px;font-weight:800;color:#162238;white-space:nowrap;">${fmtWon(r.amt)}원</div>
+        </div>`;
+      }
+      return `<div class="rev-detail-row">
+        <div style="min-width:0;">
+          <div style="font-size:12.5px;font-weight:800;color:#162238;">${md}${tm} · ${revEsc(r.name)}</div>
+          <div class="rev-detail-sub">${revEsc(r.kind)} · ${badge(r.payMethod)}</div>
+        </div>
+        <div class="rev-detail-amts" style="font-size:13px;font-weight:800;color:#162238;white-space:nowrap;">${fmtWon(r.amt)}원</div>
+      </div>`;
+    }).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:18px 0;text-align:center;">${salesYmLabel(ym)} 내역이 없습니다.</div>`;
+    bodyEl.innerHTML = `
+      ${groupLines.length ? `<div style="font-size:11.5px;font-weight:700;color:#162238;background:#FAF7F2;border:1px solid var(--border);border-radius:9px;padding:7px 10px;margin-bottom:6px;line-height:1.55;">${groupLines.join("<br>")}</div>` : ""}
+      <div>${rowsHtml}</div>
+      ${kind === "care" && rows.some(r => !r.amt) ? `<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5;">* 0원으로 표시된 건은 이관된 예약 기록에 금액이 비어 있는 경우예요.</div>` : ""}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;background:#162238;border-radius:10px;color:#FAF7F2;">
+        <span style="font-size:12px;font-weight:700;opacity:0.85;">총 ${rows.length}건 · 합계</span>
+        <b style="font-size:15px;color:#E7C391;">${fmtWon(total)}원</b>
+      </div>`;
+    document.getElementById("salesDetailModal").classList.add("open");
+  }
+
   function renderSales() {
     const { bookings, customers } = loadAll();
     const products = loadProducts();
-    // "이번 달"은 달력에서 보고 있는 날짜(curDate)와 상관없이 실제 이번 달 기준
     const now = new Date();
-    const realToday = fmtDate(now), ym = realToday.slice(0,7);
+    const realToday = fmtDate(now), realYm = realToday.slice(0,7);
+    // [v6] 선택한 달(salesYm) 기준. 기본값은 실제 이번 달이고 달력(curDate)과 무관하다.
+    if (!/^\d{4}-\d{2}$/.test(salesYm)) salesYm = realYm;
+    const ym = salesYm;
+    const ymYear = Number(ym.slice(0,4)), ymMonth = Number(ym.slice(5,7));
+    document.getElementById("salesMonthLabel").textContent = salesYmLabel(ym);
     const done = bookings.filter(b => b.status === "시술완료");
     const revIdx = buildRevenueIndex(bookings, customers, products);
     const cur = revSumDay(revIdx, d => d.startsWith(ym));
-    const prevDt = new Date(now.getFullYear(), now.getMonth()-1, 1);
+    const prevDt = new Date(ymYear, ymMonth - 2, 1);
     const prevYm = `${prevDt.getFullYear()}-${String(prevDt.getMonth()+1).padStart(2,"0")}`;
     const prev = revSumDay(revIdx, d => d.startsWith(prevYm));
 
@@ -2095,34 +2302,75 @@
     document.getElementById("salesPrevCompare").innerHTML =
       diffLine("케어매출", cur.care, prev.care) + diffLine("결제매출", cur.pay, prev.pay);
 
-    const chips = [["회원권 충전", cur.charge], ["카드", cur.card], ["계좌이체", cur.transfer], ["현금", cur.cash]];
+    // [v6] 결제수단 합계 = 1회·제품 결제 + 회원권 충전의 해당 수단 (충전 미지정은 따로)
+    //   결제매출 = 카드 + 계좌이체 + 현금 + 회원권 충전 미지정 (이중 합산 없음)
+    const cardAll = cur.card + cur.chargeCard;
+    const transferAll = cur.transfer + cur.chargeTransfer;
+    const cashAll = cur.cash + cur.chargeCash;
+    const chargeDetailChip = cur.charge > 0
+      ? `<span class="rev-chip charge-detail">↳ 회원권 충전 ${fmtWon(cur.charge)}원 결제수단 — 카드 ${fmtWon(cur.chargeCard)}원 · 계좌이체 ${fmtWon(cur.chargeTransfer)}원 · 현금 ${fmtWon(cur.chargeCash)}원 · 미지정 ${fmtWon(cur.chargeNone)}원 (충전분은 아래 카드·계좌이체·현금에 포함)</span>`
+      : "";
     document.getElementById("salesBreakdown").innerHTML =
       `<span class="rev-chip head">결제매출 구성</span>` +
-      chips.map(([k,v]) => `<span class="rev-chip">${k} ${fmtWon(v)}원</span>`).join("") +
+      `<span class="rev-chip">회원권 충전 ${fmtWon(cur.charge)}원</span>` +
+      chargeDetailChip +
+      `<span class="rev-chip">카드 ${fmtWon(cardAll)}원</span>` +
+      `<span class="rev-chip">계좌이체 ${fmtWon(transferAll)}원</span>` +
+      `<span class="rev-chip">현금 ${fmtWon(cashAll)}원</span>` +
       (cur.product > 0 ? `<span class="rev-chip note">제품 판매 ${fmtWon(cur.product)}원 포함</span>` : "") +
+      `<span class="rev-chip note">결제매출 ${fmtWon(cur.pay)}원 = 카드 + 계좌이체 + 현금${cur.chargeNone > 0 ? " + 회원권 충전 미지정 " + fmtWon(cur.chargeNone) + "원" : ""}</span>` +
       `<span class="rev-chip note">선결제 차감 ${fmtWon(cur.prepaid)}원 (결제매출 제외)</span>`;
 
-    // Today's closing settlement card — 오늘 케어매출 / 오늘 결제매출 + 결제수단별 내역
+    // Today's closing settlement card — 오늘 하루 마감 정산 (오늘 날짜 기준, 월 선택과 무관)
     const tmrDt = new Date(); tmrDt.setDate(tmrDt.getDate() + 1);
     const tmrDs = fmtDate(tmrDt);
     const todayAll = bookings.filter(b => b.date === realToday && b.status !== "예약마감" && !(b.name||"").includes("개인일정"));
-    const todayDoneList = todayAll.filter(b => b.status === "시술완료");
-    const todayWaitCnt = todayAll.filter(b => b.status === "예약확정" || b.status === "시술중").length;
-    const todayNoShowCnt = todayAll.filter(b => b.status === "노쇼" || b.status === "취소").length;
+    const todayDoneList = todayAll.filter(b => b.status === "시술완료").slice().sort((a,b) => String(a.time||"").localeCompare(String(b.time||"")));
+    const todayNoShowList = todayAll.filter(b => b.status === "노쇼" || b.status === "취소").slice().sort((a,b) => String(a.time||"").localeCompare(String(b.time||"")));
     const tmrCnt = bookings.filter(b => b.date === tmrDs && b.status !== "취소" && b.status !== "예약마감" && !(b.name||"").includes("개인일정")).length;
     const td = revSumDay(revIdx, d => d === realToday);
     const tdObj = new Date(realToday);
+    const tdCardAll = td.card + td.chargeCard;
+    const tdTransferAll = td.transfer + td.chargeTransfer;
+    const tdCashAll = td.cash + td.chargeCash;
+    const todayDoneLines = todayDoneList.map(b => {
+      const payStr = String(b.pay || b.payMethod || "").trim();
+      const price = Math.max(0, Number(b.price || 0));
+      let amt = price, tag = "";
+      if (payStr === "회원권 신규/충전") {
+        amt = revIdx.chargeByBkId[b.id] != null ? revIdx.chargeByBkId[b.id] : Number(b.chargeAmt != null ? b.chargeAmt : price);
+        const pm = revIdx.chargePayByBkId[b.id] || revNormPay(b.chargePayMethod);
+        tag = "회원권 충전 · " + pm;
+      } else if (payStr === "선결제 차감") {
+        tag = "선결제 차감";
+      } else if (payStr === "선결제+카드") {
+        const prepaid = Math.min(price, Math.max(0, Number(b.prepaidPart || 0)));
+        tag = `선결제 ${fmtWon(prepaid)}원 · 카드 ${fmtWon(Math.max(0, price - prepaid))}원`;
+      } else if (payStr === "카드" || payStr === "계좌이체" || payStr === "현금") {
+        tag = payStr;
+      } else if (revIsProductSvc(b)) {
+        tag = "제품" + (payStr ? " · " + payStr : "");
+      } else {
+        tag = payStr || "결제 미기록";
+      }
+      return { name: b.name || "고객님", amt, tag };
+    });
+    // [v6] 오늘 완료된 회원권 충전 예약에 묶이지 않은 단독 충전 (예: + 충전 모달로 충전한 건)도 오늘 목록에 표시
+    const todayDoneIds = {};
+    todayDoneList.forEach(b => { todayDoneIds[b.id] = true; });
+    const todayExtraChargeLines = (revIdx.payRows || [])
+      .filter(r => r.date === realToday && r.kind === "회원권 충전" && !(r.bkId && todayDoneIds[r.bkId]))
+      .map(r => ({ name: r.name || "고객님", amt: Number(r.amt || 0), tag: "회원권 충전 · " + revNormPay(r.payMethod) }));
+    const todayDoneCards = todayDoneLines.concat(todayExtraChargeLines);
+    const todayNoShowLines = todayNoShowList.map(b =>
+      `<div style="font-size:12px;padding:2px 0;"><b style="color:#162238;">${revEsc(b.name || "고객님")}</b> <span style="color:var(--muted);">${revEsc(b.time || "")}${b.time ? " · " : ""}${revEsc(b.status || "")}</span></div>`
+    ).join("");
     document.getElementById("salesClosingCard").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h2 style="margin:0;">오늘 하루 마감 정산 (${tdObj.getMonth()+1}/${tdObj.getDate()} ${DAYS_KR[tdObj.getDay()]})</h2>
         <span style="font-size:12px;font-weight:700;color:#162238;background:#FAF7F2;border:1px solid #C59B5F;padding:2px 8px;border-radius:999px;">내일 예약 ${tmrCnt}건</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;">
-        <div style="background:#F7F5F0;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted);">완료</div><div style="font-size:15px;font-weight:800;color:#162238;">${todayDoneList.length}건</div></div>
-        <div style="background:#F7F5F0;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted);">남은예약</div><div style="font-size:15px;font-weight:800;color:#162238;">${todayWaitCnt}건</div></div>
-        <div style="background:#F7F5F0;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted);">노쇼/취소</div><div style="font-size:15px;font-weight:800;color:#C24155;">${todayNoShowCnt}건</div></div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:9px;">
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px;">
         <div style="background:#F7F5F0;border:1px solid #E5DFD6;border-radius:10px;padding:9px 6px;text-align:center;">
           <div style="font-size:11px;color:var(--muted);font-weight:700;">오늘 케어매출 <span style="font-weight:400;">· 시술 소진</span></div>
           <div style="font-size:16px;font-weight:800;color:#162238;margin-top:2px;">${fmtWon(td.care)}원</div>
@@ -2130,23 +2378,41 @@
         <div style="background:#162238;border-radius:10px;padding:9px 6px;text-align:center;color:#FAF7F2;">
           <div style="font-size:11px;opacity:0.85;font-weight:700;">오늘 결제매출 <span style="font-weight:400;">· 실제 입금</span></div>
           <div style="font-size:16px;font-weight:800;color:#E5C99B;margin-top:2px;">${fmtWon(td.pay)}원</div>
+          <div style="font-size:10px;opacity:0.82;margin-top:3px;line-height:1.4;">카드 ${fmtWon(tdCardAll)} · 계좌이체 ${fmtWon(tdTransferAll)} · 현금 ${fmtWon(tdCashAll)}</div>
         </div>
+      </div>
+      <div style="background:#F7F5F0;border-radius:8px;padding:9px 10px;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">완료</span>
+          <b style="font-size:14px;font-weight:800;color:#162238;">${todayDoneList.length}건</b>
+        </div>
+        ${todayDoneCards.length
+          ? todayDoneCards.map(l => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;padding:4px 0;border-top:1px dashed var(--border);margin-top:4px;"><span style="min-width:0;"><b style="color:#162238;">${revEsc(l.name)}</b> <span style="color:#162238;font-weight:700;">— ${fmtWon(l.amt)}원</span></span><span style="font-size:10.5px;color:#8A7E7B;white-space:nowrap;">${revEsc(l.tag)}</span></div>`).join("")
+          : `<div style="font-size:11.5px;color:var(--muted);padding-top:3px;">오늘 완료된 시술이 없습니다.</div>`}
+      </div>
+      <div style="background:${todayNoShowList.length ? "#FEF2F2" : "#F7F5F0"};border:1px solid ${todayNoShowList.length ? "#F3C5CB" : "var(--border)"};border-radius:8px;padding:8px 10px;margin-bottom:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;font-weight:700;color:${todayNoShowList.length ? "#B91C1C" : "var(--muted)"};">노쇼 / 취소</span>
+          <b style="font-size:14px;font-weight:800;color:${todayNoShowList.length ? "#C24155" : "#162238"};">${todayNoShowList.length}건</b>
+        </div>
+        ${todayNoShowList.length ? `<div style="margin-top:4px;">${todayNoShowLines}</div>` : ""}
       </div>
       <div style="font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px;">결제수단별 내역</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <span class="rev-pill prepaid">선결제 차감 <b>${fmtWon(td.prepaid)}원</b></span>
+        <span class="rev-pill${tdCardAll ? " on" : ""}">카드 <b>${fmtWon(tdCardAll)}원</b></span>
+        <span class="rev-pill${tdTransferAll ? " on" : ""}">계좌이체 <b>${fmtWon(tdTransferAll)}원</b></span>
+        <span class="rev-pill${tdCashAll ? " on" : ""}">현금 <b>${fmtWon(tdCashAll)}원</b></span>
         <span class="rev-pill${td.charge ? " on" : ""}">회원권 충전 <b>${fmtWon(td.charge)}원</b></span>
-        <span class="rev-pill${td.card ? " on" : ""}">카드 <b>${fmtWon(td.card)}원</b></span>
-        <span class="rev-pill${td.transfer ? " on" : ""}">계좌이체 <b>${fmtWon(td.transfer)}원</b></span>
-        <span class="rev-pill${td.cash ? " on" : ""}">현금 <b>${fmtWon(td.cash)}원</b></span>
       </div>
-      <div style="font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.55;">결제매출 = 회원권 충전 + 카드 + 계좌이체 + 현금. 선결제 차감은 충전할 때 이미 결제매출로 잡혔으므로 케어매출에만 넣어요.</div>
+      ${td.charge > 0 ? `<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.55;">↳ 회원권 충전 결제수단 — 카드 ${fmtWon(td.chargeCard)}원 · 계좌이체 ${fmtWon(td.chargeTransfer)}원 · 현금 ${fmtWon(td.chargeCash)}원 · 미지정 ${fmtWon(td.chargeNone)}원 (충전분은 카드·계좌이체·현금에 포함)</div>` : ""}
+      <div style="font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.55;">결제매출(실제 입금) = 카드 + 계좌이체 + 현금${td.chargeNone > 0 ? " + 회원권 충전 미지정 " + fmtWon(td.chargeNone) + "원" : ""}. 회원권 충전은 결제수단에 따라 카드·계좌이체·현금에 포함하고, 선결제 차감은 충전할 때 이미 결제매출로 잡혔으므로 케어매출에만 넣어요.</div>
     `;
 
-    // 최근 6개월 추이 — 월별 케어매출 · 결제매출 나란히
+    // 최근 6개월 추이 — 선택한 달까지 6개월, 월별 케어매출 · 결제매출 나란히
     const months6 = [];
     for (let i = 5; i >= 0; i--) {
-      const md = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const md = new Date(ymYear, ymMonth - 1 - i, 1);
       const mKey = `${md.getFullYear()}-${String(md.getMonth()+1).padStart(2,"0")}`;
       const t = revSumDay(revIdx, d => d.startsWith(mKey));
       months6.push({ label: `${md.getMonth()+1}월`, key: mKey, care: t.care, pay: t.pay });
@@ -2174,33 +2440,22 @@
       <div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5;">* 12월 이전 이관 예약은 선결제 차감 건에 금액이 비어(0원) 케어매출이 실제보다 작게 보여요.</div>
     `;
 
-    const bySvc = {};
-    bookings.forEach(b => {
-      if (b.status !== "시술완료" || !(b.date || "").startsWith(ym)) return;
-      if (revIsPersonal(b) || revIsProductSvc(b)) return;
-      if (String(b.pay || b.payMethod || "").trim() === "회원권 신규/충전") return;
-      const sn = b.serviceName || b.service || "기타";
-      if (!bySvc[sn]) bySvc[sn] = { cnt: 0, amt: 0 };
-      bySvc[sn].cnt += 1; bySvc[sn].amt += Number(b.price||0);
-    });
-    const topSvcs = Object.entries(bySvc).sort((a,b)=>b[1].cnt - a[1].cnt).slice(0,5);
-    document.getElementById("salesTopServices").innerHTML = topSvcs.length
-      ? topSvcs.map(([n,v],i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;"><span><b>${i+1}위. ${n}</b> (${v.cnt}건)</span><b>${fmtWon(v.amt)}원</b></div>`).join("")
-      : `<div style="font-size:12.5px;color:var(--muted);">이번 달 시술완료 내역이 없습니다.</div>`;
-
-    const recent = done.slice().reverse().slice(0,20);
+    const monthDone = done.filter(b => (b.date || "").startsWith(ym));
+    const recent = monthDone.slice().reverse().slice(0,20);
     document.getElementById("salesHistory").innerHTML = recent.length
       ? recent.map(b=>{
           const isMem = String(b.pay || b.payMethod || "").trim() === "회원권 신규/충전";
           const amt = isMem ? (revIdx.chargeByBkId[b.id] != null ? revIdx.chargeByBkId[b.id] : Number(b.price||0)) : Number(b.price||0);
-          return `<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px;"><span><b>${b.name}</b> · ${b.serviceName} (${b.date} ${b.pay})</span><b>${isMem ? "충전 " : ""}${fmtWon(amt)}원</b></div>`;
+          const cpm = isMem ? (revIdx.chargePayByBkId[b.id] || revNormPay(b.chargePayMethod)) : "";
+          const pmTag = isMem ? " · " + cpm : "";
+          return `<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px;"><span><b>${b.name}</b> · ${b.serviceName} (${b.date} ${b.pay}${pmTag})</span><b>${isMem ? "충전 " : ""}${fmtWon(amt)}원</b></div>`;
         }).join("")
-      : `<div style="font-size:12.5px;color:var(--muted);">시술완료 내역이 없습니다.</div>`;
+      : `<div style="font-size:12.5px;color:var(--muted);">${salesYmLabel(ym)} 시술완료 내역이 없습니다.</div>`;
     const allProds = products;
     const monthProds = allProds.filter(p => (p.date||"").startsWith(ym));
     const prodMonthAmt = monthProds.reduce((s,p) => s + Number(p.price||0), 0);
     const pmEl = document.getElementById("salesProdMonth");
-    if (pmEl) pmEl.textContent = `이번 달 ${fmtWon(prodMonthAmt)}원 (${monthProds.length}건)`;
+    if (pmEl) pmEl.textContent = `${ym === realYm ? "이번 달" : Number(ym.slice(5)) + "월"} ${fmtWon(prodMonthAmt)}원 (${monthProds.length}건)`;
     const phEl = document.getElementById("salesProdHistory");
     if (phEl) {
       phEl.innerHTML = allProds.length ? allProds.slice(0,15).map(p =>
@@ -2214,6 +2469,13 @@
       });
     }
   }
+
+  document.getElementById("salesMonthPrev").onclick = () => salesYmShift(-1);
+  document.getElementById("salesMonthNext").onclick = () => salesYmShift(1);
+  document.getElementById("salesCareBox").onclick = () => openSalesDetail("care");
+  document.getElementById("salesPayBox").onclick = () => openSalesDetail("pay");
+  document.getElementById("salesCareBox").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSalesDetail("care"); } });
+  document.getElementById("salesPayBox").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSalesDetail("pay"); } });
 
   // Booking Modal logic
   const bkModal = document.getElementById("bkModal");
@@ -2535,6 +2797,7 @@
     document.getElementById("bkPrepaidPart").value = bk ? (bk.prepaidPart||0) : 0;
     document.getElementById("bkNewMemAmt").value = 500000;
     document.getElementById("bkNewMemExpiry").value = "";
+    paySegSet("bkNewMemPay", (bk && payStr === "회원권 신규/충전" && bk.chargePayMethod) ? bk.chargePayMethod : "카드");
     document.getElementById("bkSource").value = bk ? bk.source : "네이버예약";
     document.getElementById("bkStatus").value = bk ? bk.status : "예약확정";
     document.getElementById("bkRepeat").value = "1";
@@ -2592,6 +2855,7 @@
         durManual: bkDurManual || undefined,
         price: Number(document.getElementById("bkPrice").value||0),
         pay: document.getElementById("bkPay").value,
+        chargePayMethod: document.getElementById("bkPay").value === "회원권 신규/충전" ? (PAY_CHOICES.includes(document.getElementById("bkNewMemPay").value) ? document.getElementById("bkNewMemPay").value : "카드") : undefined,
         prepaidPart: Number(document.getElementById("bkPrepaidPart").value||0),
         source: document.getElementById("bkSource").value,
         status: stOverride || document.getElementById("bkStatus").value,
@@ -2641,6 +2905,10 @@
     if (!obj || obj.pay !== "회원권 신규/충전") return;
     const chargeAmt = Number(document.getElementById("bkNewMemAmt").value || 0);
     const exp = document.getElementById("bkNewMemExpiry").value || "";
+    const payMethod = PAY_CHOICES.includes(String(obj.chargePayMethod || "").trim())
+      ? String(obj.chargePayMethod).trim()
+      : (PAY_CHOICES.includes(document.getElementById("bkNewMemPay").value) ? document.getElementById("bkNewMemPay").value : "카드");
+    obj.chargePayMethod = payMethod;
     const { customers } = loadAll();
     let cust = customers.find(c =>
       (obj.custNo && c.custNo === obj.custNo) ||
@@ -2671,7 +2939,7 @@
     cust.history = cust.history || [];
     if (chargeAmt > 0) {
       cust.balance = Number(cust.balance || 0) + chargeAmt;
-      cust.history.push({ date: obj.date, type: "충전", amt: chargeAmt, desc: "회원권 등록·충전" + (exp ? " (~" + exp + ")" : "") });
+      cust.history.push({ date: obj.date, type: "충전", amt: chargeAmt, payMethod, desc: "회원권 등록·충전 (" + payMethod + ")" + (exp ? " (~" + exp + ")" : "") });
     }
     const todayDed = Number(obj.price || 0);
     if (todayDed > 0) {
@@ -2749,6 +3017,7 @@
       duration: bkDurationValue(),
       price: Number(document.getElementById("bkPrice").value||0),
       pay: document.getElementById("bkPay").value,
+      chargePayMethod: document.getElementById("bkPay").value === "회원권 신규/충전" ? (PAY_CHOICES.includes(document.getElementById("bkNewMemPay").value) ? document.getElementById("bkNewMemPay").value : "카드") : undefined,
       prepaidPart: Number(document.getElementById("bkPrepaidPart").value||0),
       source: document.getElementById("bkSource").value,
       status: isBlockMode ? "예약마감" : "예약확정",
@@ -2881,13 +3150,14 @@
   document.getElementById("topupConfirm").onclick = () => {
     const cid=document.getElementById("topupCid").value, amt=Number(document.getElementById("topupAmt").value||0);
     const exp=document.getElementById("topupExpiry").value;
+    const payMethod = PAY_CHOICES.includes(document.getElementById("topupPay").value) ? document.getElementById("topupPay").value : "카드";
     if (cid && amt>0 && localStorage.getItem(cid)) {
       const c=JSON.parse(localStorage.getItem(cid));
       c.custType = "회원권";
       if (!c.custNo) c.custNo = getNextCustNo();
       c.balance=Number(c.balance||0)+amt;
       if (exp) c.expiry=exp;
-      c.history=c.history||[]; c.history.push({date:fmtDate(new Date()), type:"충전", amt, desc:"선결제 추가"+(exp?" (~"+exp+")":"")});
+      c.history=c.history||[]; c.history.push({date:fmtDate(new Date()), type:"충전", amt, payMethod, desc:"선결제 추가 ("+payMethod+")"+(exp?" (~"+exp+")":"")});
       localStorage.setItem(cid, JSON.stringify(c));
     }
     document.getElementById("topupModal").classList.remove("open"); renderAll();
@@ -4098,7 +4368,7 @@ https://m.booking.naver.com/booking/13/bizes/1677944?theme=place&entry=pll&lang=
       return;
     }
     if (e.target && e.target.classList && e.target.classList.contains("modal-bg")) {
-      if (e.target.id === "holidayModal" || e.target.id === "prodModal" || e.target.id === "quickMoveModal") {
+      if (e.target.id === "holidayModal" || e.target.id === "prodModal" || e.target.id === "quickMoveModal" || e.target.id === "salesDetailModal") {
         e.target.classList.remove("open");
       }
     }
