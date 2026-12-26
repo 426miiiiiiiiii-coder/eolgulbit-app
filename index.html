@@ -2075,11 +2075,13 @@
   function renderSales() {
     const { bookings, customers } = loadAll();
     const products = loadProducts();
-    const ds = fmtDate(curDate), ym = ds.slice(0,7);
+    // "이번 달"은 달력에서 보고 있는 날짜(curDate)와 상관없이 실제 이번 달 기준
+    const now = new Date();
+    const realToday = fmtDate(now), ym = realToday.slice(0,7);
     const done = bookings.filter(b => b.status === "시술완료");
     const revIdx = buildRevenueIndex(bookings, customers, products);
     const cur = revSumDay(revIdx, d => d.startsWith(ym));
-    const prevDt = new Date(curDate.getFullYear(), curDate.getMonth()-1, 1);
+    const prevDt = new Date(now.getFullYear(), now.getMonth()-1, 1);
     const prevYm = `${prevDt.getFullYear()}-${String(prevDt.getMonth()+1).padStart(2,"0")}`;
     const prev = revSumDay(revIdx, d => d.startsWith(prevYm));
 
@@ -2101,7 +2103,6 @@
       `<span class="rev-chip note">선결제 차감 ${fmtWon(cur.prepaid)}원 (결제매출 제외)</span>`;
 
     // Today's closing settlement card — 오늘 케어매출 / 오늘 결제매출 + 결제수단별 내역
-    const realToday = fmtDate(new Date());
     const tmrDt = new Date(); tmrDt.setDate(tmrDt.getDate() + 1);
     const tmrDs = fmtDate(tmrDt);
     const todayAll = bookings.filter(b => b.date === realToday && b.status !== "예약마감" && !(b.name||"").includes("개인일정"));
@@ -2145,7 +2146,7 @@
     // 최근 6개월 추이 — 월별 케어매출 · 결제매출 나란히
     const months6 = [];
     for (let i = 5; i >= 0; i--) {
-      const md = new Date(curDate.getFullYear(), curDate.getMonth() - i, 1);
+      const md = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const mKey = `${md.getFullYear()}-${String(md.getMonth()+1).padStart(2,"0")}`;
       const t = revSumDay(revIdx, d => d.startsWith(mKey));
       months6.push({ label: `${md.getMonth()+1}월`, key: mKey, care: t.care, pay: t.pay });
