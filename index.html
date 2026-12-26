@@ -471,6 +471,33 @@
   .sales-hero .stat-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(231,195,145,0.22); }
   .sales-hero .stat-val { color: #E7C391; }
   .sales-hero .stat-lbl { color: rgba(250,247,242,0.72); }
+  .sales-hero .stat-sub { font-size: 10px; color: rgba(250,247,242,0.5); margin-top: 1px; }
+
+  /* [v5] 매출 탭 — 케어매출(시술 소진) · 결제매출(실제 입금) 분리 */
+  .rev-chip { background: rgba(255,255,255,0.14); color: #FAF7F2; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .rev-chip.head { background: rgba(197,155,95,0.28); border: 1px solid rgba(229,201,155,0.5); color: #F3E4CC; font-weight: 800; }
+  .rev-chip.note { background: transparent; border: 1px dashed rgba(250,247,242,0.32); color: rgba(250,247,242,0.72); font-weight: 500; }
+  .rev-pill { display: inline-flex; align-items: baseline; gap: 4px; background: #F7F5F0; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .rev-pill b { font-size: 12px; color: #162238; font-weight: 800; }
+  .rev-pill.on { background: #FAF7F2; border-color: #C59B5F; }
+  .rev-pill.on b { color: #9E7742; }
+  .rev-pill.prepaid { background: #F1F4F9; border-color: #CBD5E1; }
+  .rev-trend-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .rev-trend-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .rev-trend-row { display: grid; grid-template-columns: 30px 1fr; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .rev-trend-row:last-of-type { border-bottom: none; }
+  .rev-trend-m { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+  .rev-trend-row.cur .rev-trend-m { color: #162238; font-weight: 800; }
+  .rev-trend-line { display: flex; align-items: center; gap: 5px; height: 17px; }
+  .rev-trend-tag { flex: 0 0 26px; font-size: 10px; font-weight: 800; letter-spacing: -0.03em; }
+  .rev-trend-tag.care { color: #9E7742; }
+  .rev-trend-tag.pay { color: #162238; }
+  .rev-trend-track { flex: 1 1 auto; min-width: 24px; height: 9px; background: #EEF1F6; border-radius: 999px; overflow: hidden; }
+  .rev-trend-fill { height: 100%; border-radius: 999px; }
+  .rev-trend-fill.care { background: linear-gradient(90deg, #D9B57C, #C59B5F); }
+  .rev-trend-fill.pay { background: linear-gradient(90deg, #1E3254, #162238); }
+  .rev-trend-amt { flex: 0 0 auto; min-width: 58px; text-align: right; font-size: 10.5px; font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rev-trend-row.cur .rev-trend-amt { color: #162238; }
 
   /* Kakao 안내문자 6종 */
   .msg-chips { display: flex; gap: 5px; overflow-x: auto; padding: 1px 0 8px; margin: 0 -2px; }
@@ -582,17 +609,17 @@
           <button type="button" class="btn-sm" id="btnOpenProdModal" style="background:#C59B5F;color:#162238;border-color:#E5C99B;font-weight:800;">+ 제품 판매</button>
         </div>
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-val" id="salesToday">0원</div><div class="stat-lbl">오늘 시술완료</div></div>
-          <div class="stat-box"><div class="stat-val" id="salesMonth">0원</div><div class="stat-lbl">이번 달 매출</div></div>
+          <div class="stat-box"><div class="stat-val" id="salesCareMonth">0원</div><div class="stat-lbl">이번 달 케어매출</div><div class="stat-sub">시술 소진</div></div>
+          <div class="stat-box"><div class="stat-val" id="salesPayMonth">0원</div><div class="stat-lbl">이번 달 결제매출</div><div class="stat-sub">실제 입금</div></div>
           <div class="stat-box"><div class="stat-val" id="salesPrepaid">0원</div><div class="stat-lbl">총 선결제 잔액</div></div>
         </div>
+        <div id="salesPrevCompare" style="font-size:12px;color:rgba(250,247,242,0.82);margin-bottom:8px;line-height:1.65;"></div>
         <div id="salesBreakdown" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-        <div id="salesPrevCompare" style="font-size:12px;color:rgba(250,247,242,0.82);margin-top:8px;"></div>
       </div>
       <div class="card" id="salesClosingCard" style="margin-bottom:12px;"></div>
       <div class="sales-grid-2">
         <div class="card">
-          <h2>최근 6개월 매출 추이</h2>
+          <h2>최근 6개월 케어 · 결제매출 추이</h2>
           <div id="salesMonthlyChart"></div>
         </div>
         <div class="card">
@@ -1913,22 +1940,161 @@
     });
   }
 
+  // ────────────────────────────────────────────────────────────────
+  // [v5] 매출 집계 — 케어매출(시술 소진) · 결제매출(실제 입금)
+  //   · 케어매출 : status "시술완료"인 관리 예약 금액
+  //                (선결제 차감 + 1회 카드/계좌이체/현금 + 복합(선결제+카드))
+  //                회원권 신규/충전 · 개인일정 마감 · 제품 판매는 제외
+  //   · 결제매출 : 실제로 돈이 들어온 금액
+  //                카드/계좌이체/현금(복합이면 카드 실입금 부분 price-prepaidPart)
+  //                + 회원권 신규/충전 · 고객 history '충전'
+  //                + 제품 판매(카드/계좌이체/현금)
+  //                선결제 차감 금액은 충전 때 이미 결제매출로 잡혔으므로 제외
+  // ────────────────────────────────────────────────────────────────
+  function revIsPersonal(b) {
+    const nm = String(b.name || ""), sn = String(b.serviceName || b.service || "").trim();
+    return nm.includes("개인일정") || nm.includes("시간 마감") || sn.includes("개인일정") || sn.includes("시간 마감");
+  }
+  function revIsProductSvc(b) {
+    const sn = String(b.serviceName || b.service || "").replace(/\s/g, "");
+    return sn === "제품" || sn === "제품판매";
+  }
+  function revDigits(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+  function revAddDay(idx, ds) {
+    if (!idx[ds]) idx[ds] = { care: 0, careCnt: 0, prepaid: 0, charge: 0, card: 0, transfer: 0, cash: 0, product: 0 };
+    return idx[ds];
+  }
+  function buildRevenueIndex(bookings, customers, products) {
+    const idx = {};                 // "YYYY-MM-DD" → 일별 버킷
+    const chargeByBkId = {};        // 회원권 신규/충전 예약 id → 충전 금액
+    const memBookings = [];
+
+    // 1) 시술완료 예약 → 케어매출 · 1회 결제(카드/계좌이체/현금 · 복합결제)
+    (bookings || []).forEach(b => {
+      if ((b.status || "") !== "시술완료") return;
+      const ds = String(b.date || "");
+      if (!ds) return;
+      const price = Math.max(0, Number(b.price || 0));
+      const payStr = String(b.pay || b.payMethod || "").trim();
+      if (payStr === "회원권 신규/충전") { memBookings.push(b); return; }
+      const personal = revIsPersonal(b), prodSvc = revIsProductSvc(b);
+      const d = revAddDay(idx, ds);
+      if (!personal && !prodSvc) { d.care += price; d.careCnt += 1; }
+      if (!price) return;
+      let prepaid = 0, ext = [];
+      if (payStr === "선결제 차감") prepaid = price;
+      else if (payStr === "선결제+카드") {
+        prepaid = Math.min(price, Math.max(0, Number(b.prepaidPart || 0)));
+        ext = [["card", price - prepaid]];
+      }
+      else if (payStr === "카드") ext = [["card", price]];
+      else if (payStr === "계좌이체") ext = [["transfer", price]];
+      else if (payStr === "현금") ext = [["cash", price]];
+      else {
+        // 이관된 예전 표기: "선결제 차감 + 카드", "카드 + 현금", "회차권 차감", "NPay", "미결제" 등
+        const toks = payStr.split("+").map(s => s.trim()).filter(Boolean);
+        const extTok = toks.find(t => t === "카드" || t === "계좌이체" || t === "현금");
+        if (extTok) ext = [[extTok === "카드" ? "card" : extTok === "계좌이체" ? "transfer" : "cash", price]];
+        else if (toks.some(t => t.includes("선결제"))) prepaid = price;
+        // NPay · 미결제 · 미수 · 회차권 차감 · 미기록 → 입금 확인 불가로 결제매출에서 제외
+      }
+      d.prepaid += prepaid;
+      ext.forEach(([k, amt]) => { if (amt > 0) d[k] += amt; });
+    });
+
+    // 2) 회원권 신규/충전 예약 + 고객 history '충전' → 결제매출(회원권 충전)
+    //    · 같은 고객이 같은 날 회원권 신규/충전 예약으로 등록됐으면, 그날 그 고객의 history 충전 내역은
+    //      '그 예약의 충전'이므로 첫 1건만 반영한다(예약을 다시 저장할 때마다 충전 내역이 한 번 더
+    //      쌓이는 경우가 있어 중복 합산을 막는다). 충전 내역이 없으면 예약의 chargeAmt(없으면 price).
+    const findCust = (b) => (customers || []).find(c =>
+      (b.custNo && String(c.custNo || "") === String(b.custNo)) ||
+      (b.name && c.name === b.name) ||
+      (b.phone && c.phone && revDigits(c.phone) && revDigits(c.phone) === revDigits(b.phone))
+    );
+    const memKey = (b) => { const c = findCust(b); return b.date + "|" + (c ? c.id : "name:" + (b.name || "")); };
+    const memMap = {};
+    memBookings.forEach(b => { memMap[memKey(b)] = b; });
+    const usedMem = {};
+    (customers || []).forEach(c => {
+      (c.history || []).forEach(h => {
+        if (!h || h.type !== "충전") return;
+        const amt = Math.max(0, Number(h.amt || 0));
+        const ds = String(h.date || "");
+        if (!amt || !ds) return;
+        const mk = ds + "|" + c.id;
+        const d = revAddDay(idx, ds);
+        if (memMap[mk]) {
+          if (!usedMem[mk]) { usedMem[mk] = true; chargeByBkId[memMap[mk].id] = amt; d.charge += amt; }
+          return; // 같은 날 재저장으로 쌓인 중복 충전 내역은 건너뜀
+        }
+        d.charge += amt;
+      });
+    });
+    memBookings.forEach(b => {
+      const mk = memKey(b);
+      if (usedMem[mk]) return;
+      usedMem[mk] = true;
+      const amt = Math.max(0, Number(b.chargeAmt != null ? b.chargeAmt : (b.price || 0)));
+      chargeByBkId[b.id] = amt;
+      revAddDay(idx, b.date).charge += amt;
+    });
+
+    // 3) 홈케어 제품 판매 → 결제매출(카드/계좌이체/현금). 선결제 차감은 새로 입금된 돈이 아님
+    (products || []).forEach(p => {
+      const ds = String(p.date || "");
+      const amt = Math.max(0, Number(p.price || 0));
+      if (!ds || !amt) return;
+      const pm = String(p.payMethod || "").trim();
+      const d = revAddDay(idx, ds);
+      if (pm === "선결제 차감") { d.prepaid += amt; return; }
+      if (pm === "카드") { d.card += amt; d.product += amt; }
+      else if (pm === "계좌이체") { d.transfer += amt; d.product += amt; }
+      else if (pm === "현금") { d.cash += amt; d.product += amt; }
+    });
+
+    return { idx, chargeByBkId };
+  }
+  function revSumDay(revIdx, dateFilter) {
+    const t = { care: 0, careCnt: 0, prepaid: 0, charge: 0, card: 0, transfer: 0, cash: 0, product: 0, pay: 0 };
+    Object.keys(revIdx.idx).forEach(ds => {
+      if (!dateFilter(ds)) return;
+      const d = revIdx.idx[ds];
+      t.care += d.care; t.careCnt += d.careCnt; t.prepaid += d.prepaid;
+      t.charge += d.charge; t.card += d.card; t.transfer += d.transfer; t.cash += d.cash; t.product += d.product;
+    });
+    t.pay = t.charge + t.card + t.transfer + t.cash;
+    return t;
+  }
+
   function renderSales() {
     const { bookings, customers } = loadAll();
+    const products = loadProducts();
     const ds = fmtDate(curDate), ym = ds.slice(0,7);
-    const done = bookings.filter(b=>b.status==="시술완료");
-    document.getElementById("salesToday").textContent = fmtWon(done.filter(b=>b.date===ds).reduce((s,b)=>s+Number(b.price||0),0))+"원";
-    document.getElementById("salesMonth").textContent = fmtWon(done.filter(b=>(b.date||"").startsWith(ym)).reduce((s,b)=>s+Number(b.price||0),0))+"원";
-    document.getElementById("salesPrepaid").textContent = fmtWon(customers.reduce((s,c)=>s+Number(c.balance||0),0))+"원";
-    const doneMonth = done.filter(b=>(b.date||"").startsWith(ym));
-    const curMonthSum = doneMonth.reduce((s,b)=>s+Number(b.price||0),0);
+    const done = bookings.filter(b => b.status === "시술완료");
+    const revIdx = buildRevenueIndex(bookings, customers, products);
+    const cur = revSumDay(revIdx, d => d.startsWith(ym));
     const prevDt = new Date(curDate.getFullYear(), curDate.getMonth()-1, 1);
     const prevYm = `${prevDt.getFullYear()}-${String(prevDt.getMonth()+1).padStart(2,"0")}`;
-    const prevMonthSum = done.filter(b=>(b.date||"").startsWith(prevYm)).reduce((s,b)=>s+Number(b.price||0),0);
-    const diff = curMonthSum - prevMonthSum;
-    document.getElementById("salesPrevCompare").textContent = `지난달(${prevYm}) 매출 ${fmtWon(prevMonthSum)}원 대비 ${diff>=0?"+":""}${fmtWon(diff)}원`;
+    const prev = revSumDay(revIdx, d => d.startsWith(prevYm));
 
-    // Today's closing settlement card
+    document.getElementById("salesCareMonth").textContent = fmtWon(cur.care) + "원";
+    document.getElementById("salesPayMonth").textContent = fmtWon(cur.pay) + "원";
+    document.getElementById("salesPrepaid").textContent = fmtWon(customers.reduce((s,c)=>s+Number(c.balance||0),0)) + "원";
+    const diffLine = (label, curV, prevV) => {
+      const diff = curV - prevV;
+      return `<div>· <b>${label}</b> — 지난달(${prevYm}) ${fmtWon(prevV)}원 대비 <b>${diff >= 0 ? "+" : "−"}${fmtWon(Math.abs(diff))}원</b></div>`;
+    };
+    document.getElementById("salesPrevCompare").innerHTML =
+      diffLine("케어매출", cur.care, prev.care) + diffLine("결제매출", cur.pay, prev.pay);
+
+    const chips = [["회원권 충전", cur.charge], ["카드", cur.card], ["계좌이체", cur.transfer], ["현금", cur.cash]];
+    document.getElementById("salesBreakdown").innerHTML =
+      `<span class="rev-chip head">결제매출 구성</span>` +
+      chips.map(([k,v]) => `<span class="rev-chip">${k} ${fmtWon(v)}원</span>`).join("") +
+      (cur.product > 0 ? `<span class="rev-chip note">제품 판매 ${fmtWon(cur.product)}원 포함</span>` : "") +
+      `<span class="rev-chip note">선결제 차감 ${fmtWon(cur.prepaid)}원 (결제매출 제외)</span>`;
+
+    // Today's closing settlement card — 오늘 케어매출 / 오늘 결제매출 + 결제수단별 내역
     const realToday = fmtDate(new Date());
     const tmrDt = new Date(); tmrDt.setDate(tmrDt.getDate() + 1);
     const tmrDs = fmtDate(tmrDt);
@@ -1937,65 +2103,76 @@
     const todayWaitCnt = todayAll.filter(b => b.status === "예약확정" || b.status === "시술중").length;
     const todayNoShowCnt = todayAll.filter(b => b.status === "노쇼" || b.status === "취소").length;
     const tmrCnt = bookings.filter(b => b.date === tmrDs && b.status !== "취소" && b.status !== "예약마감" && !(b.name||"").includes("개인일정")).length;
-    const paySums = { "선결제 차감": 0, "카드": 0, "계좌이체": 0, "현금": 0 };
-    let todayTotalAmt = 0;
-    todayDoneList.forEach(b => {
-      const p = Number(b.price || 0);
-      todayTotalAmt += p;
-      const pm = b.payMethod || "선결제 차감";
-      if (pm === "선결제+카드") {
-        const pp = Number(b.prepaidPart || 0);
-        paySums["선결제 차감"] += pp;
-        paySums["카드"] += Math.max(0, p - pp);
-      } else {
-        paySums[pm] = (paySums[pm] || 0) + p;
-      }
-    });
+    const td = revSumDay(revIdx, d => d === realToday);
     const tdObj = new Date(realToday);
     document.getElementById("salesClosingCard").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h2 style="margin:0;">오늘 하루 마감 정산 (${tdObj.getMonth()+1}/${tdObj.getDate()} ${DAYS_KR[tdObj.getDay()]})</h2>
         <span style="font-size:12px;font-weight:700;color:#162238;background:#FAF7F2;border:1px solid #C59B5F;padding:2px 8px;border-radius:999px;">내일 예약 ${tmrCnt}건</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;">
         <div style="background:#F7F5F0;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted);">완료</div><div style="font-size:15px;font-weight:800;color:#162238;">${todayDoneList.length}건</div></div>
         <div style="background:#F7F5F0;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted);">남은예약</div><div style="font-size:15px;font-weight:800;color:#162238;">${todayWaitCnt}건</div></div>
         <div style="background:#F7F5F0;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted);">노쇼/취소</div><div style="font-size:15px;font-weight:800;color:#C24155;">${todayNoShowCnt}건</div></div>
-        <div style="background:#162238;border-radius:8px;padding:8px;text-align:center;color:#FAF7F2;"><div style="font-size:11px;opacity:0.8;">오늘 매출</div><div style="font-size:14px;font-weight:800;color:#E5C99B;">${fmtWon(todayTotalAmt)}원</div></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);">
-        <span>선결제 차감 <b style="color:#162238;">${fmtWon(paySums["선결제 차감"])}원</b></span> ·
-        <span>카드 <b style="color:#162238;">${fmtWon(paySums["카드"])}원</b></span> ·
-        <span>계좌이체 <b style="color:#162238;">${fmtWon(paySums["계좌이체"])}원</b></span> ·
-        <span>현금 <b style="color:#162238;">${fmtWon(paySums["현금"])}원</b></span>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:9px;">
+        <div style="background:#F7F5F0;border:1px solid #E5DFD6;border-radius:10px;padding:9px 6px;text-align:center;">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">오늘 케어매출 <span style="font-weight:400;">· 시술 소진</span></div>
+          <div style="font-size:16px;font-weight:800;color:#162238;margin-top:2px;">${fmtWon(td.care)}원</div>
+        </div>
+        <div style="background:#162238;border-radius:10px;padding:9px 6px;text-align:center;color:#FAF7F2;">
+          <div style="font-size:11px;opacity:0.85;font-weight:700;">오늘 결제매출 <span style="font-weight:400;">· 실제 입금</span></div>
+          <div style="font-size:16px;font-weight:800;color:#E5C99B;margin-top:2px;">${fmtWon(td.pay)}원</div>
+        </div>
       </div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px;">결제수단별 내역</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <span class="rev-pill prepaid">선결제 차감 <b>${fmtWon(td.prepaid)}원</b></span>
+        <span class="rev-pill${td.charge ? " on" : ""}">회원권 충전 <b>${fmtWon(td.charge)}원</b></span>
+        <span class="rev-pill${td.card ? " on" : ""}">카드 <b>${fmtWon(td.card)}원</b></span>
+        <span class="rev-pill${td.transfer ? " on" : ""}">계좌이체 <b>${fmtWon(td.transfer)}원</b></span>
+        <span class="rev-pill${td.cash ? " on" : ""}">현금 <b>${fmtWon(td.cash)}원</b></span>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.55;">결제매출 = 회원권 충전 + 카드 + 계좌이체 + 현금. 선결제 차감은 충전할 때 이미 결제매출로 잡혔으므로 케어매출에만 넣어요.</div>
     `;
 
+    // 최근 6개월 추이 — 월별 케어매출 · 결제매출 나란히
     const months6 = [];
     for (let i = 5; i >= 0; i--) {
       const md = new Date(curDate.getFullYear(), curDate.getMonth() - i, 1);
       const mKey = `${md.getFullYear()}-${String(md.getMonth()+1).padStart(2,"0")}`;
-      const mSum = done.filter(b => (b.date||"").startsWith(mKey)).reduce((s,b) => s + Number(b.price||0), 0);
-      months6.push({ label: `${md.getMonth()+1}월`, key: mKey, sum: mSum });
+      const t = revSumDay(revIdx, d => d.startsWith(mKey));
+      months6.push({ label: `${md.getMonth()+1}월`, key: mKey, care: t.care, pay: t.pay });
     }
-    const maxM = Math.max(1, ...months6.map(x => x.sum));
+    const maxM = Math.max(1, ...months6.map(x => Math.max(x.care, x.pay)));
+    const trendLine = (cls, tag, val) => `
+      <div class="rev-trend-line">
+        <span class="rev-trend-tag ${cls}">${tag}</span>
+        <div class="rev-trend-track"><div class="rev-trend-fill ${cls}" style="width:${val ? Math.max(3, Math.round((val / maxM) * 100)) : 0}%;"></div></div>
+        <span class="rev-trend-amt">${fmtWon(val)}원</span>
+      </div>`;
     document.getElementById("salesMonthlyChart").innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:130px;padding-top:18px;">
-        ${months6.map(x => {
-          const h = Math.max(8, Math.round((x.sum / maxM) * 86));
-          const isCur = x.key === ym;
-          return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">
-            <div style="font-size:9.5px;font-weight:700;color:${isCur?"#162238":"var(--muted)"};margin-bottom:4px;">${x.sum ? Math.round(x.sum/10000)+"만" : "0"}</div>
-            <div style="width:100%;max-width:28px;height:${h}px;border-radius:6px 6px 2px 2px;background:${isCur?"linear-gradient(180deg,#C59B5F,#9E7742)":"linear-gradient(180deg,#1E3254,#162238)"};"></div>
-            <div style="font-size:11px;font-weight:${isCur?"800":"600"};color:${isCur?"#162238":"var(--muted)"};margin-top:5px;">${x.label}</div>
-          </div>`;
-        }).join("")}
+      <div class="rev-trend-legend">
+        <span><i style="background:#C59B5F;"></i>케어매출 (시술 소진)</span>
+        <span><i style="background:#162238;"></i>결제매출 (실제 입금)</span>
       </div>
+      ${months6.map(x => `
+        <div class="rev-trend-row${x.key === ym ? " cur" : ""}">
+          <div class="rev-trend-m">${x.label}</div>
+          <div>
+            ${trendLine("care", "케어", x.care)}
+            ${trendLine("pay", "결제", x.pay)}
+          </div>
+        </div>`).join("")}
+      <div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5;">* 12월 이전 이관 예약은 선결제 차감 건에 금액이 비어(0원) 케어매출이 실제보다 작게 보여요.</div>
     `;
 
     const bySvc = {};
-    doneMonth.forEach(b => {
-      const sn = b.serviceName || "기타";
+    bookings.forEach(b => {
+      if (b.status !== "시술완료" || !(b.date || "").startsWith(ym)) return;
+      if (revIsPersonal(b) || revIsProductSvc(b)) return;
+      if (String(b.pay || b.payMethod || "").trim() === "회원권 신규/충전") return;
+      const sn = b.serviceName || b.service || "기타";
       if (!bySvc[sn]) bySvc[sn] = { cnt: 0, amt: 0 };
       bySvc[sn].cnt += 1; bySvc[sn].amt += Number(b.price||0);
     });
@@ -2004,15 +2181,15 @@
       ? topSvcs.map(([n,v],i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;"><span><b>${i+1}위. ${n}</b> (${v.cnt}건)</span><b>${fmtWon(v.amt)}원</b></div>`).join("")
       : `<div style="font-size:12.5px;color:var(--muted);">이번 달 시술완료 내역이 없습니다.</div>`;
 
-    const byPay = {};
-    doneMonth.forEach(b => { byPay[b.pay||"기타"] = (byPay[b.pay||"기타"]||0) + Number(b.price||0); });
-    document.getElementById("salesBreakdown").innerHTML = Object.entries(byPay)
-      .map(([k,v]) => `<span style="background:rgba(255,255,255,0.14);color:#FAF7F2;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:600;">${k}: ${fmtWon(v)}원</span>`).join("");
     const recent = done.slice().reverse().slice(0,20);
     document.getElementById("salesHistory").innerHTML = recent.length
-      ? recent.map(b=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px;"><span><b>${b.name}</b> · ${b.serviceName} (${b.date} ${b.pay})</span><b>${fmtWon(b.price)}원</b></div>`).join("")
+      ? recent.map(b=>{
+          const isMem = String(b.pay || b.payMethod || "").trim() === "회원권 신규/충전";
+          const amt = isMem ? (revIdx.chargeByBkId[b.id] != null ? revIdx.chargeByBkId[b.id] : Number(b.price||0)) : Number(b.price||0);
+          return `<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px;"><span><b>${b.name}</b> · ${b.serviceName} (${b.date} ${b.pay})</span><b>${isMem ? "충전 " : ""}${fmtWon(amt)}원</b></div>`;
+        }).join("")
       : `<div style="font-size:12.5px;color:var(--muted);">시술완료 내역이 없습니다.</div>`;
-    const allProds = loadProducts();
+    const allProds = products;
     const monthProds = allProds.filter(p => (p.date||"").startsWith(ym));
     const prodMonthAmt = monthProds.reduce((s,p) => s + Number(p.price||0), 0);
     const pmEl = document.getElementById("salesProdMonth");
