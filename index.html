@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<meta name="theme-color" content="#162238" />
+<meta name="theme-color" content="#5B1924" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,23 +13,38 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>얼굴빛에스테틱</title>
 <style>
+  /* ────────────────────────────────────────────────────────────
+     [v7] 공식 브랜드 3색 — 딥 버건디 · 미드나잇 네이비 · 샴페인 골드
+     · 메인  #5B1924 (deep #3D0F18)   · 포인트 #1E2A47   · 악센트 #B89658
+     · 바탕  #F7F4EF / 카드 #FFFFFF / 경계 #E6DED3 / 본문 #231F20 / 보조 #6D635B
+     ──────────────────────────────────────────────────────────── */
   :root {
-    --nav-bg: #121D33;
-    --nav-active: #1E3254;
-    --bg: #F6F7FA;
+    --burgundy: #5B1924;
+    --burgundy-deep: #3D0F18;
+    --burgundy-soft: #7A2A36;
+    --navy: #1E2A47;
+    --navy-deep: #162238;
+    --gold: #B89658;
+    --gold-soft: #E7CC9B;
+    --gold-pale: #F3E8D4;
+    --bg: #F7F4EF;
     --card: #FFFFFF;
-    --ink: #141C2B;
-    --muted: #6E788B;
-    --border: #E5E9F0;
-    --mint: #EEF3FA;
-    --mint-bd: #1E3254;
-    --gray-bk: #F1F3F6;
-    --gray-bd: #9BA3B0;
-    --red-col: #FBF7F8;
-    --blue: #162238;
-    --green: #1F7A5C;
-    --gold: #C59B5F;
-    --badge-dark: #121D33;
+    --ink: #231F20;
+    --muted: #6D635B;
+    --border: #E6DED3;
+    --surface: #FBF8F3;
+    --tint: #F5EFE7;
+    /* 기존 변수 이름 호환 (앱 내부 style="var(--…)" 참조) */
+    --nav-bg: #3D0F18;
+    --nav-active: #5B1924;
+    --mint: #F5ECEE;
+    --mint-bd: #5B1924;
+    --gray-bk: #F1EDE6;
+    --gray-bd: #A39A90;
+    --red-col: #F8F2EC;
+    --blue: #5B1924;
+    --green: #1E2A47;
+    --badge-dark: #3D0F18;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -41,9 +56,9 @@
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
   }
 
-  /* Luxury Aesthetic Salon Top Bar */
+  /* [v7] 딥 버건디 → 미드나잇 네이비 헤더 + 샴페인 골드 라인 */
   .topbar {
-    background: linear-gradient(135deg, #101A2E 0%, #1B2E4E 100%);
+    background: linear-gradient(125deg, #3D0F18 0%, #5B1924 58%, #1E2A47 100%);
     color: #FFFFFF;
     display: flex;
     align-items: center;
@@ -53,22 +68,23 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    border-bottom: 1.5px solid #C59B5F;
-    box-shadow: 0 3px 14px rgba(16, 26, 46, 0.22);
+    border-bottom: 2px solid #B89658;
+    box-shadow: 0 3px 14px rgba(61, 15, 24, 0.28);
   }
   .brand-logo {
     width: 34px;
     height: 34px;
-    border-radius: 8px;
+    border-radius: 9px;
     object-fit: cover;
     margin-right: 10px;
-    border: 1px solid rgba(231, 195, 145, 0.45);
+    border: 1px solid rgba(216, 190, 144, 0.55);
     flex-shrink: 0;
+    background: #3D0F18;
   }
   .nav-items { display: flex; height: 100%; overflow-x: auto; gap: 2px; }
   .nav-btn {
     background: transparent;
-    color: rgba(250, 247, 242, 0.72);
+    color: rgba(247, 244, 239, 0.70);
     border: none;
     border-bottom: 3px solid transparent;
     padding: 0 11px;
@@ -84,28 +100,28 @@
     transition: all 0.15s ease;
   }
   .nav-btn.active {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.10);
     color: #FFFFFF;
-    border-bottom-color: #E7C391;
+    border-bottom-color: #B89658;
   }
   .nav-ico { font-size: 14px; line-height: 1; }
   .btn-top-new {
-    background: #F4ECE0;
-    color: #162238;
-    border: none;
+    background: #F7F4EF;
+    color: #5B1924;
+    border: 1px solid rgba(184, 150, 88, 0.85);
     border-radius: 999px;
     padding: 6px 12px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
   }
   .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .btn-sync {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(231, 195, 145, 0.45);
-    color: #FAF7F2;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(184, 150, 88, 0.55);
+    color: #F7F4EF;
     border-radius: 999px;
     width: 32px;
     height: 32px;
@@ -118,9 +134,9 @@
     padding: 0;
   }
   .btn-sync.on { animation: spin 0.9s linear infinite; }
-  .btn-sync.dot { border-color: #E7C391; box-shadow: 0 0 0 2px rgba(231, 195, 145, 0.28); }
+  .btn-sync.dot { border-color: #B89658; box-shadow: 0 0 0 2px rgba(184, 150, 88, 0.32); }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  /* 네이버예약 등록·관리 바로가기 (파트너센터 새 창) */
+  /* 네이버예약 등록·관리 바로가기 (파트너센터 새 창) — 네이버 인지성 유지 */
   .btn-naver-bk {
     display: inline-flex;
     align-items: center;
@@ -129,7 +145,7 @@
     background: #03C75A;
     color: #FFFFFF;
     text-decoration: none;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.30);
     border-radius: 999px;
     padding: 6px 10px;
     font-size: 12px;
@@ -163,14 +179,14 @@
     left: 50%;
     bottom: calc(88px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(12px);
-    background: #121D33;
-    color: #FAF7F2;
-    border: 1px solid rgba(231, 195, 145, 0.5);
+    background: #3D0F18;
+    color: #F7F4EF;
+    border: 1px solid rgba(184, 150, 88, 0.55);
     border-radius: 999px;
     padding: 9px 16px;
     font-size: 12.5px;
     font-weight: 700;
-    box-shadow: 0 8px 22px rgba(18, 29, 51, 0.34);
+    box-shadow: 0 8px 22px rgba(61, 15, 24, 0.34);
     max-width: calc(100vw - 40px);
     text-align: center;
     opacity: 0;
@@ -179,7 +195,7 @@
     z-index: 60;
   }
   #naverToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #naverToast.warn { background: #7A2632; border-color: rgba(255, 220, 220, 0.4); }
+  #naverToast.warn { background: #7A2632; border-color: rgba(243, 232, 212, 0.4); }
 
   .panel { display: none; }
   .panel.active { display: block; }
@@ -198,16 +214,21 @@
   .month-ctrl { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
   .btn-sm {
     background: #FFFFFF;
-    border: 1px solid #DCE1EB;
+    border: 1px solid #E0D7CA;
     border-radius: 999px;
     padding: 5px 11px;
     font-size: 12px;
     font-weight: 600;
     color: var(--ink);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(18, 29, 51, 0.04);
+    box-shadow: 0 1px 2px rgba(61, 15, 24, 0.05);
   }
-  .btn-sm.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-sm.active {
+    background: var(--burgundy);
+    color: #fff;
+    border-color: var(--burgundy);
+    box-shadow: 0 2px 6px rgba(91, 25, 36, 0.22);
+  }
 
   .day-strip {
     background: #FFFFFF;
@@ -218,6 +239,7 @@
     gap: 3px;
   }
   .day-num {
+    position: relative;
     min-width: 28px;
     height: 28px;
     border: none;
@@ -227,10 +249,29 @@
     font-weight: 600;
     color: var(--ink);
     cursor: pointer;
+    flex-shrink: 0;
   }
-  .day-num.sun { color: #C24155; }
-  .day-num.sat { color: #5C6AC4; }
-  .day-num.sel { background: var(--blue); color: #fff; box-shadow: 0 2px 6px rgba(110, 37, 54, 0.25); }
+  .day-num.sun { color: #A63A44; }
+  .day-num.sat { color: var(--navy); }
+  .day-num.today { font-weight: 800; color: var(--burgundy); box-shadow: inset 0 0 0 1.5px var(--gold); }
+  .day-num.today.sun { color: #A63A44; }
+  .day-num.sel {
+    background: var(--burgundy);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(91, 25, 36, 0.28);
+  }
+  .day-num.sel::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gold);
+  }
 
   /* 2D Timetable Grid - fits 100% width on mobile */
   .grid-scroll {
@@ -245,7 +286,7 @@
     grid-template-columns: 34px repeat(7, minmax(0, 1fr));
   }
   .sched-head {
-    background: #FAF6F1;
+    background: #F6F1EA;
     border-bottom: 1px solid var(--border);
     border-right: 1px solid var(--border);
     padding: 6px 1px;
@@ -256,7 +297,9 @@
     overflow: hidden;
     color: var(--ink);
   }
-  .sched-head.today { background: #162238; color: #E7C391; border-bottom: 2px solid #C59B5F; }
+  .sched-head.today { background: var(--burgundy); color: var(--gold-soft); border-bottom: 2px solid var(--gold); }
+  .sched-head.narrow { padding: 6px 0; font-size: 10.5px; line-height: 1.12; }
+  .sched-head .hd-off { font-size: 8.5px; font-weight: 700; margin-top: 1px; opacity: 0.9; }
   .sched-sales {
     background: #FFFFFF;
     border-bottom: 1px solid var(--border);
@@ -268,8 +311,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .sched-sales.narrow { padding: 3px 0; font-size: 9px; }
   .time-col {
-    background: #FAF6F1;
+    background: #F6F1EA;
     border-right: 1px solid var(--border);
   }
   .time-tick {
@@ -285,8 +329,8 @@
     position: relative;
     height: 768px;
     border-right: 1px solid var(--border);
-    background-image: linear-gradient(to bottom, #E6EAF2 1px, transparent 1px),
-                      linear-gradient(to bottom, #F3F5F9 1px, transparent 1px);
+    background-image: linear-gradient(to bottom, #ECE5DB 1px, transparent 1px),
+                      linear-gradient(to bottom, #F5F0E8 1px, transparent 1px);
     background-size: 100% 64px, 100% 32px;
     cursor: pointer;
     min-width: 0;
@@ -296,40 +340,72 @@
     background-image: none;
   }
   .day-col.sat {
-    background-color: #F6F8FC;
+    background-color: #FCF8F2;
   }
+  /* [v7] 손님 예약 카드 — 흰 카드 + 은은한 그림자 + 8px 라운드, 출처별 3px 좌측 바 */
   .bk-block {
     position: absolute;
     left: 2px;
     right: 2px;
-    border-radius: 7px;
-    padding: 4px 5px;
+    border-radius: 8px;
+    padding: 4px 4px 4px 5px;
     font-size: 9.5px;
-    line-height: 1.24;
+    line-height: 1.22;
     overflow: hidden;
     cursor: pointer;
-    border: 1px solid rgba(22, 34, 56, 0.14);
-    border-left: 3.5px solid #162238;
+    border: 1px solid rgba(91, 25, 36, 0.12);
+    border-left: 3px solid #5B1924;
     background: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(22, 34, 56, 0.08);
+    box-shadow: 0 1px 3px rgba(61, 15, 24, 0.08), 0 3px 8px rgba(61, 15, 24, 0.05);
     z-index: 8;
     touch-action: manipulation;
     user-select: none;
-    -webkit-tap-highlight-color: rgba(22, 34, 56, 0.16);
+    -webkit-tap-highlight-color: rgba(91, 25, 36, 0.14);
   }
-  .bk-block.inprog { background: #FFF8EA; border-color: rgba(197, 155, 95, 0.45); border-left: 3.5px solid #C59B5F; box-shadow: 0 2px 8px rgba(197, 155, 95, 0.22); }
-  .bk-block.done { background: #EFECE7; border-color: rgba(140, 134, 126, 0.22); border-left: 3.5px solid #9E978E; color: #6B655E; opacity: 0.9; }
-  .bk-block.blocked { background: #1E2C45; color: #FAF7F2; border-color: #162238; border-left: 3.5px solid #C59B5F; }
-  .bk-block.noshow { background: #FCE8EA; border-color: rgba(194, 65, 85, 0.25); border-left: 3.5px solid #C24155; }
+  .bk-block.inprog { background: #FBF5E9; border-color: rgba(184, 150, 88, 0.42); border-left: 3px solid var(--gold); box-shadow: 0 2px 8px rgba(184, 150, 88, 0.22); }
+  .bk-block.done { background: #F5F2ED; border-color: rgba(163, 154, 144, 0.28); border-left: 3px solid var(--gray-bd); color: #6D635B; opacity: 0.92; }
+  /* [v7] 개인일정 마감 — 웜 그레이/스톤 은은한 빗금 + 얇은 스톤 바 + 회갈색 글씨 */
+  .bk-block.blocked {
+    background: repeating-linear-gradient(135deg, #EFECE7 0px, #EFECE7 6px, #E5E0D8 6px, #E5E0D8 8px);
+    color: #5B524A;
+    border-color: #DCD5C9;
+    border-left: 2.5px solid #9E9388;
+    box-shadow: none;
+  }
+  .bk-block.noshow { background: #FBEDEE; border-color: rgba(166, 58, 68, 0.25); border-left: 3px solid #A63A44; }
+  .bk-block.nav { border-left-color: var(--navy); }
   .bk-tag-row { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; margin-bottom: 1px; }
-  .tag-n { background: var(--green); color: #fff; font-size: 8px; font-weight: 700; padding: 0 4px; border-radius: 999px; }
-  .tag-mem { background: var(--blue); color: #fff; font-size: 8px; font-weight: 700; padding: 0 4px; border-radius: 999px; }
+  .tag-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    background: #03C75A;
+    color: #fff;
+    font-size: 7.5px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tag-mem {
+    background: #F5ECEE;
+    color: #5B1924;
+    border: 1px solid rgba(91, 25, 36, 0.16);
+    font-size: 8px;
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 999px;
+    line-height: 1.35;
+  }
   .tag-price { background: var(--badge-dark); color: #fff; font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 999px; display: inline-block; margin-top: 1px; }
   @media (min-width: 640px) {
     .sched-table { grid-template-columns: 54px repeat(7, minmax(0, 1fr)); }
     .sched-head { font-size: 12px; padding: 7px 4px; }
     .time-tick { font-size: 11px; padding: 4px 6px 0 0; }
-    .bk-block { font-size: 11px; padding: 4px 6px; left: 3px; right: 3px; }
+    .bk-block { font-size: 11px; padding: 4px 6px 4px 6px; left: 3px; right: 3px; }
   }
 
   /* Month calendar */
@@ -338,9 +414,9 @@
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px;
     background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
   }
-  .m-head { background: #F5F7FA; padding: 7px; font-size: 11.5px; font-weight: 700; text-align: center; }
+  .m-head { background: #F6F1EA; padding: 7px; font-size: 11.5px; font-weight: 700; text-align: center; }
   .m-cell { background: #fff; min-height: 78px; padding: 5px; cursor: pointer; }
-  .m-cell.today { background: #F3F6FC; }
+  .m-cell.today { background: #FAF3EA; box-shadow: inset 0 0 0 1.5px var(--gold); }
   .m-num { font-size: 11.5px; font-weight: 700; margin-bottom: 3px; }
   .m-pill { font-size: 10px; background: var(--mint); border-left: 2.5px solid var(--mint-bd); border-radius: 4px; padding: 1px 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -360,12 +436,12 @@
     border-radius: 16px;
     padding: 16px;
     margin-bottom: 12px;
-    box-shadow: 0 4px 16px rgba(18, 29, 51, 0.05);
+    box-shadow: 0 4px 16px rgba(61, 15, 24, 0.05);
   }
   .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
   .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .stat-box { background: #F6F8FB; border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; }
-  .stat-val { font-size: 15.5px; font-weight: 800; color: var(--blue); }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; }
+  .stat-val { font-size: 15.5px; font-weight: 800; color: var(--burgundy); }
   .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
   .cust-row {
@@ -374,43 +450,59 @@
     padding: 11px 12px;
     margin-bottom: 0;
     background: #FFFFFF;
-    box-shadow: 0 2px 10px rgba(18, 29, 51, 0.04);
+    box-shadow: 0 2px 10px rgba(61, 15, 24, 0.04);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
-  .btn-blue { background: var(--blue); color: #FFFFFF; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-  .btn-green { background: var(--green); color: #fff; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .btn-blue { background: var(--burgundy); color: #FFFFFF; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .btn-green { background: var(--navy); color: #fff; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 
   input, select, textarea {
     width: 100%; border: 1px solid var(--border); border-radius: 10px;
     padding: 9px 11px; font-size: 13.5px; font-family: inherit; margin-bottom: 9px;
-    background: #F9FAFC; color: var(--ink);
+    background: #FBF9F5; color: var(--ink);
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); background: #FFFFFF; }
 
   /* Modal */
   .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(16, 26, 46, 0.48);
+    display: none; position: fixed; inset: 0; background: rgba(45, 14, 20, 0.50);
     backdrop-filter: blur(3px);
     z-index: 60; align-items: flex-end; justify-content: center;
   }
   .modal-bg.open { display: flex; }
   .modal-sheet {
     background: #FFFFFF; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
-    border-radius: 22px 22px 0 0; border-top: 2px solid #C59B5F;
+    border-radius: 22px 22px 0 0; border-top: 2px solid var(--gold);
     padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
-    box-shadow: 0 -10px 34px rgba(16, 26, 46, 0.18);
+    box-shadow: 0 -10px 34px rgba(61, 15, 24, 0.22);
   }
   @media (min-width: 640px) { .modal-bg { align-items: center; } .modal-sheet { border-radius: 20px; } }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   .modal-head h3 { margin: 0; font-size: 16px; color: var(--ink); }
+  /* [v7] 휴무설정·제품판매·시간옮기기 모달(.modal) 디자인 */
+  .modal {
+    background: #FFFFFF; width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto;
+    border-radius: 22px 22px 0 0; border-top: 2px solid var(--gold);
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 34px rgba(61, 15, 24, 0.22);
+  }
+  @media (min-width: 640px) { .modal { border-radius: 20px; } }
+  .modal-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .modal-hd h3 { margin: 0; font-size: 15px; color: var(--ink); }
+  .fg { margin-bottom: 9px; }
+  .fg label, .modal label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .fg label { display: block; margin-bottom: 4px; }
+  .modal-acts { display: flex; gap: 6px; }
+  .modal-acts .btn-pri { flex: 1; }
+  .btn-pri { background: var(--burgundy); color: #FFFFFF; border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; display: block; }
 
-  /* Design Upgrade: Next Booking Banner, Gold Now-Line, Salon Day Timeline, Navy VIP Sales Card */
+  /* Design Upgrade: Next Booking Banner, Gold Now-Line, Salon Day Timeline */
   .next-banner {
-    background: #FDFBF7;
+    background: #FBF7F1;
     border-bottom: 1px solid var(--border);
     padding: 7px 14px;
     font-size: 12px;
@@ -444,57 +536,65 @@
     gap: 12px;
     background: #FFFFFF;
     border: 1px solid var(--border);
-    border-left: 4px solid var(--mint-bd);
+    border-left: 3.5px solid var(--burgundy);
     border-radius: 14px;
     padding: 13px 14px;
     margin-bottom: 10px;
-    box-shadow: 0 3px 12px rgba(22, 34, 56, 0.05);
+    box-shadow: 0 3px 12px rgba(61, 15, 24, 0.05);
     cursor: pointer;
     align-items: flex-start;
   }
-  .day-tl-card.blocked { background: #263147; color: #FAF7F2; border-left-color: var(--gold); }
-  .day-tl-card.done { background: #F5F3EE; border-left-color: var(--gray-bd); }
-  .day-tl-card.inprog { background: #FDF6E7; border-left-color: #C78A28; }
-  .day-tl-time { min-width: 54px; font-family: "Bodoni Moda", Pretendard, serif; font-size: 15px; font-weight: 700; color: var(--blue); }
-  .day-tl-card.blocked .day-tl-time { color: #E7C391; }
+  .day-tl-card.nav { border-left-color: var(--navy); }
+  .day-tl-card.blocked {
+    background: repeating-linear-gradient(135deg, #EFECE7 0px, #EFECE7 6px, #E5E0D8 6px, #E5E0D8 8px);
+    color: #5B524A;
+    border-color: #DCD5C9;
+    border-left-color: #9E9388;
+    box-shadow: none;
+  }
+  .day-tl-card.done { background: #F5F2ED; border-left-color: var(--gray-bd); }
+  .day-tl-card.inprog { background: #FBF5E9; border-left-color: var(--gold); }
+  .day-tl-time { min-width: 54px; font-family: "Bodoni Moda", Pretendard, serif; font-size: 15px; font-weight: 700; color: var(--burgundy); }
+  .day-tl-card.nav .day-tl-time { color: var(--navy); }
+  .day-tl-card.blocked .day-tl-time { color: #5B524A; }
   .sales-hero {
-    background: linear-gradient(135deg, #131D30 0%, #24385B 100%);
+    background: linear-gradient(125deg, #3D0F18 0%, #5B1924 58%, #1E2A47 100%);
     color: #FAF7F2;
     border-radius: 18px;
     padding: 18px 16px;
     margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(19, 29, 48, 0.16);
+    box-shadow: 0 8px 24px rgba(61, 15, 24, 0.18);
   }
   .sales-hero h2 { color: #FAF7F2; margin: 0 0 14px; font-size: 15px; letter-spacing: 0.02em; }
-  .sales-hero .stat-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(231,195,145,0.22); }
-  .sales-hero .stat-val { color: #E7C391; }
-  .sales-hero .stat-lbl { color: rgba(250,247,242,0.72); }
-  .sales-hero .stat-sub { font-size: 10px; color: rgba(250,247,242,0.5); margin-top: 1px; }
+  .sales-hero .stat-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(216,190,144,0.26); }
+  .sales-hero .stat-val { color: var(--gold-soft); }
+  .sales-hero .stat-lbl { color: rgba(250,247,242,0.78); }
+  .sales-hero .stat-sub { font-size: 10px; color: rgba(250,247,242,0.55); margin-top: 1px; }
 
   /* [v5] 매출 탭 — 케어매출(시술 소진) · 결제매출(실제 입금) 분리 */
-  .rev-chip { background: rgba(255,255,255,0.14); color: #FAF7F2; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-  .rev-chip.head { background: rgba(197,155,95,0.28); border: 1px solid rgba(229,201,155,0.5); color: #F3E4CC; font-weight: 800; }
-  .rev-chip.note { background: transparent; border: 1px dashed rgba(250,247,242,0.32); color: rgba(250,247,242,0.72); font-weight: 500; }
-  .rev-pill { display: inline-flex; align-items: baseline; gap: 4px; background: #F7F5F0; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
-  .rev-pill b { font-size: 12px; color: #162238; font-weight: 800; }
-  .rev-pill.on { background: #FAF7F2; border-color: #C59B5F; }
-  .rev-pill.on b { color: #9E7742; }
-  .rev-pill.prepaid { background: #F1F4F9; border-color: #CBD5E1; }
-  .rev-chip.charge-detail { flex: 1 1 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(229,201,155,0.3); border-radius: 12px; color: #F3E4CC; font-weight: 600; line-height: 1.45; }
+  .rev-chip { background: rgba(255,255,255,0.12); color: #FAF7F2; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .rev-chip.head { background: rgba(184,150,88,0.28); border: 1px solid rgba(216,190,144,0.52); color: #F3E4CC; font-weight: 800; }
+  .rev-chip.note { background: transparent; border: 1px dashed rgba(250,247,242,0.34); color: rgba(250,247,242,0.76); font-weight: 500; }
+  .rev-pill { display: inline-flex; align-items: baseline; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .rev-pill b { font-size: 12px; color: var(--burgundy); font-weight: 800; }
+  .rev-pill.on { background: #FDF8F1; border-color: var(--gold); }
+  .rev-pill.on b { color: #8A6520; }
+  .rev-pill.prepaid { background: #EEF1F7; border-color: #CBD3E0; }
+  .rev-chip.charge-detail { flex: 1 1 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(216,190,144,0.30); border-radius: 12px; color: #F3E4CC; font-weight: 600; line-height: 1.45; }
   /* [v6] 회원권 충전 결제수단 (카드 · 계좌이체 · 현금) 세그먼트 */
   .pay-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 9px; }
-  .pay-opt { width: 100%; background: #F9FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 9px 4px; font-size: 12.5px; font-weight: 700; font-family: inherit; color: var(--muted); cursor: pointer; letter-spacing: -0.01em; }
-  .pay-opt.active { background: #162238; border-color: #C59B5F; color: #E7C391; box-shadow: 0 2px 6px rgba(22,34,56,0.18); }
-  .pay-badge { display: inline-block; background: #EDF2F8; color: #162238; border: 1px solid #CBD5E1; font-size: 10px; font-weight: 800; padding: 0 5px; border-radius: 5px; margin: 0 2px; vertical-align: 1px; line-height: 1.5; }
-  .pay-badge.none { background: #F7F5F0; color: #8A7E7B; border-color: #E5DFD6; font-weight: 700; }
+  .pay-opt { width: 100%; background: #FBF9F5; border: 1px solid var(--border); border-radius: 10px; padding: 9px 4px; font-size: 12.5px; font-weight: 700; font-family: inherit; color: var(--muted); cursor: pointer; letter-spacing: -0.01em; }
+  .pay-opt.active { background: var(--burgundy); border-color: var(--gold); color: #F3E4CC; box-shadow: 0 2px 6px rgba(91,25,36,0.22); }
+  .pay-badge { display: inline-block; background: #EEF1F7; color: var(--navy); border: 1px solid #CBD3E0; font-size: 10px; font-weight: 800; padding: 0 5px; border-radius: 5px; margin: 0 2px; vertical-align: 1px; line-height: 1.5; }
+  .pay-badge.none { background: var(--surface); color: #8A7E7B; border-color: #E5DFD6; font-weight: 700; }
   /* [v6] 매출 월 이동 · 상세 목록 */
   .rev-month-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 10px; }
-  .rev-month-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(229,201,155,0.5); background: rgba(255,255,255,0.1); color: #F3E4CC; font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .rev-month-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(216,190,144,0.5); background: rgba(255,255,255,0.1); color: #F3E4CC; font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
   .rev-month-btn:active { background: rgba(255,255,255,0.22); }
   .rev-month-lbl { min-width: 124px; text-align: center; font-size: 15px; font-weight: 800; color: #FAF7F2; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
   .stat-box.tap { cursor: pointer; position: relative; transition: transform 0.08s ease; }
   .stat-box.tap:active { transform: scale(0.97); }
-  .stat-tap { color: #E7C391; font-weight: 800; }
+  .stat-tap { color: var(--gold-soft); font-weight: 800; }
   .rev-detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
   .rev-detail-amts { flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
   .rev-detail-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
@@ -503,17 +603,17 @@
   .rev-trend-row { display: grid; grid-template-columns: 30px 1fr; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); }
   .rev-trend-row:last-of-type { border-bottom: none; }
   .rev-trend-m { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
-  .rev-trend-row.cur .rev-trend-m { color: #162238; font-weight: 800; }
+  .rev-trend-row.cur .rev-trend-m { color: var(--burgundy); font-weight: 800; }
   .rev-trend-line { display: flex; align-items: center; gap: 5px; height: 17px; }
   .rev-trend-tag { flex: 0 0 26px; font-size: 10px; font-weight: 800; letter-spacing: -0.03em; }
-  .rev-trend-tag.care { color: #9E7742; }
-  .rev-trend-tag.pay { color: #162238; }
-  .rev-trend-track { flex: 1 1 auto; min-width: 24px; height: 9px; background: #EEF1F6; border-radius: 999px; overflow: hidden; }
+  .rev-trend-tag.care { color: #8A6520; }
+  .rev-trend-tag.pay { color: var(--navy); }
+  .rev-trend-track { flex: 1 1 auto; min-width: 24px; height: 9px; background: #F1ECE4; border-radius: 999px; overflow: hidden; }
   .rev-trend-fill { height: 100%; border-radius: 999px; }
-  .rev-trend-fill.care { background: linear-gradient(90deg, #D9B57C, #C59B5F); }
-  .rev-trend-fill.pay { background: linear-gradient(90deg, #1E3254, #162238); }
+  .rev-trend-fill.care { background: linear-gradient(90deg, #D8BE90, #B89658); }
+  .rev-trend-fill.pay { background: linear-gradient(90deg, #2C3C63, #1E2A47); }
   .rev-trend-amt { flex: 0 0 auto; min-width: 58px; text-align: right; font-size: 10.5px; font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .rev-trend-row.cur .rev-trend-amt { color: #162238; }
+  .rev-trend-row.cur .rev-trend-amt { color: var(--burgundy); }
   @media (max-width: 480px) {
     .sales-hero .stat-box { padding: 10px 4px; }
     .sales-hero .stat-val { font-size: 13.5px; letter-spacing: -0.02em; }
@@ -524,31 +624,31 @@
   /* Kakao 안내문자 6종 */
   .msg-chips { display: flex; gap: 5px; overflow-x: auto; padding: 1px 0 8px; margin: 0 -2px; }
   .msg-chip { flex: 0 0 auto; white-space: nowrap; padding: 6px 11px; font-size: 12px; font-weight: 700; }
-  .msg-chip.active { background: #162238; color: #F4ECE0; border-color: #C59B5F; }
-  #msgBody { min-height: 300px; font-size: 12.5px; line-height: 1.58; background: #FAF7F2; border-color: #E5DFD6; resize: vertical; }
+  .msg-chip.active { background: var(--burgundy); color: #F7F4EF; border-color: var(--gold); }
+  #msgBody { min-height: 300px; font-size: 12.5px; line-height: 1.58; background: #FBF8F3; border-color: var(--border); resize: vertical; }
 
-  /* [PWA] 구글 시트 데이터를 불러오는 동안 보여 주는 딥네이비 + 로고 스플래시 */
+  /* [PWA] 구글 시트 데이터를 불러오는 동안 보여 주는 버건디 → 네이비 스플래시 */
   #gasSplash {
     position: fixed; inset: 0; z-index: 9999;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(150deg, #101A2E 0%, #162238 55%, #1E3254 100%);
+    background: linear-gradient(150deg, #3D0F18 0%, #5B1924 55%, #1E2A47 100%);
     color: #FAF7F2;
     transition: opacity 0.35s ease;
   }
   #gasSplash.hide { opacity: 0; pointer-events: none; }
   .gas-splash-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; text-align: center; }
-  .gas-splash-logo { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; border: 1.5px solid rgba(231,195,145,0.6); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .gas-splash-logo { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; border: 1.5px solid rgba(216,190,144,0.6); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
   .gas-splash-title { font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: #FAF7F2; }
   .gas-splash-sub { font-size: 13px; color: rgba(250,247,242,0.75); font-weight: 600; min-height: 18px; word-break: keep-all; }
-  .gas-spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(197,155,95,0.28); border-top-color: #C59B5F; animation: gasSpin 0.9s linear infinite; }
+  .gas-spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(184,150,88,0.28); border-top-color: var(--gold); animation: gasSpin 0.9s linear infinite; }
   @keyframes gasSpin { to { transform: rotate(360deg); } }
-  #gasRetryBtn { display: none; margin-top: 4px; background: #C59B5F; color: #162238; border: none; border-radius: 999px; padding: 10px 22px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  #gasRetryBtn { display: none; margin-top: 4px; background: var(--gold); color: #3D0F18; border: none; border-radius: 999px; padding: 10px 22px; font-size: 13px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
   <div id="gasSplash" aria-live="polite">
     <div class="gas-splash-inner">
-      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAIAAABJgmMcAAAkhElEQVR4nO19eZhVxbXvqqo9nHP6dDc90M2gIgitEq4RFEjEAE6JT4xCAsSXvO8TYjSoz+nTvIRgIjGJN9cBNRJjYqIv4E3ikDwVNHq5V2PAERDElk6HWQZl6Ln7nD1U1Xp/rLOL3cPB08eGd997rO98zWb3PrWrfrVqzVXNEBGO08AR/z/dgf/X6DigA0zHAR1gOg7oANNxQAeYjgM6wHQc0AGm44AOMB0HdIDpOKADTMcBHWA6DugAk3WsXqSP1YsKpKPFSceMQ/9/WQpFjpNiflLm+C4MlbmpI140F0opVFqFWksE5IBcBoouQDPQDBWAZoBcS8z9SrP+feJNIQfkKtTmPiowr8g9HxuI6Sfi4REFgewxigKJFRcP1Ro473YBAFJqzjn9N34NABC9BLVmjAFjdK21FpYFAEpKusg9w/s30/GvKymFEPSKvP3HXLeVQgDgnAGA1igEoztCMABABEToV1+KlKGcg1IoBOMcwlDZtjD39+zZ19jYuGvXrqamJs/zEBERZeA7jgMASikAYIxprQFACIGIWmvCPgxDxlgymQyCoF/9YYwxxsIwdF23s7PTcRzHcbq6ulzXpV8R3xjuQcYZY7ZtV1ZWjho1qq6ubujQoYmEQ4MybMt5DtMjzk43KhJQxNysAgChKaXevXv3Y489tmLFik2bNgkhGGNKKSEEADDUNGxEJDSlko7tKKVs2yZM6bd0cQTg8vQnR8lk0vM813WllEopFpF5hhrRwLTWtm0DgO/7lZWVs2fP/vrXv37OOecIIYgrlUJawWakhdCnWvI0n0phfX39n//858cff9z3/ZNPPvnss88+/fTTq6urS0tLHceRUjqW7fs+AEgpbdu2bTsIAsaYEEJrLaUUQhALSynNyAsny7LCMKQvaq0dxwmCoKysLJPJ9J4DxhgTXCnled6hQ4e2bNny3nvvbdmypbm5edasWVddddXEiRMdx6GV7nlBIuH0oytYLGmN2ayPiGvWvDF16vQhQ4bNnj332Wef37Vrt9YopTZPSqm1xNCXqBE1qlDTBSrUEuPXpLhyd/r5OdysRtQoA9XjTvzj+zn0w1AphS0tbS+++NJ3v7uwtnbouHFnPProb4NAhqHKZLz+wlIkhwKAlNqy+FNPPXPdddcBwOLFi+fPn59IJBBRCC6lymQyAJBKpWxbAEJrS4fruojoeZ5t27S0lVIlJSWOKwAANQSBJOlZXK9IvEgptdYVlWVhoMMwVEpprRGRc05SBRG5xRBRCOG6rmVxRJBSaa03bty4YMGCxsbGRYsWLVq0EADCUHHOSUcVQsUDqjW8/vrr119/fUtLy8MPP/zlL89AhJaW1jfffPO1115bvXo1ANx4441z5sw5dLD55w8+uGrVqqamJsdxaGy09kkzzJw587bbbkunk0uX/nL58uWtra2MMQANwHv8ROzzPmitLcsi7BzHmTBhwuLFiwcPHjx16lQppZQSUXFukQzXWmpAensqlRo3btxFF100ZcqUYcOGOY7V0ND4ne98Z9WqVffee++8efPS6ZLCNRJAAUtea62U6rHYUeOhg60XXfhfRo2se/HFl2iNv/ba6tmz51ZUVFmWA8Cvufq6Pbs/3v9x0/x5VyfctG0lObcAOGOCc4sxwZgQwgbglRU1//36m9vbMvs/bvrKrK85dooxwTkXwgYAIWzbtgE455xzq6+fuWbpvULYU6Z8Yfv2nXv3fpRKpem35nkhbGJVy7IAQAhB4vvCC7/4u98tR4V+Nmhs+MdZ488+/dSxL678S+CFqMnA0/kgilP/ZKhpNAzwhz/4cXXVkAfuXyql9rzguedW1NWdZllOIpHi3KqsrF63dmNHe/b6627mzHXslOAuY4JGTh8A7jgJAC64W15WtfiOn2Qz4Wt/faMkVW5ZDg01t44YAwDLslgeIlhpeji3Pv/5Kdu379yzZ18EKBCIjDG6oNbovuu6AADAa2qGfP97i0gcv7tuw5CaoV+bc8WBjw+iOmqAkgrWGv/esLU0XfnFiy7Zt/eAlLq+fvNpp40ljAjTm266BTU++79WVgyqcewSgyat0LjmFUIQE6VLBr3219d9T39t7jfoMeMY0PNHMKeiljl14Nxzp+7atTvGoWBwNI2Yxm3bTiQSluVYllNeOuiXv3hEBgo1Llp4++CqmuefXdEvQD/BCdCR54UxURsE4Z/+9KeOzo5Zs2YNGTJYSnn33Xdv27aNc27btpTSsqy5c+e2tnY+++yzra2tWiuNEvMIazJFhRCdXZ3PPPNMEASzZs0i9qGFabBAxHwcSsvWtm3Se1JK4xpgZNJjd9veGLxhGHqeJ6UEgPaO9t/85jf19fUAMG/evMGDBz/++OPQHxlajC/f2tr617/+dfiwYZdccgkAvPHGGy+99BKJ2jAME4nEiBEjJkyY0NzcvHnzZtu2pDJoaoBudjtB5vtZpULL4u/Xv9fUdOjMM88cNGgQWd1GR9NqzdclpVQQBGEY+r6vlOKcK6UI3B5P9mBzx3FIsNBPzvj27dtffvllAKiurp46deo777yzdcu2wsH5BE+pzzHs27dn27ZtF1544bBhwxiDZ5999sCBA8QmhOkJJ5xgWVZTU9OOHTuCMLAtO5R+fDxmnIZxbNsOQ7lnz56DBw+e8dlxN998Y1NTEyJyzo1jesR+WsRijuNwzk866aSampqOjg7IY4GRQ4GIhpFzPjFAa1vr66+/3nToqqqqykmTJj311FNvvvnmKWNGHbkDhj7Z9STuiPrNEXH//v3ZbHbcuHGWBa2tnbt27bIsS8pAa23blpSyrKyMFl0qlXId1w8ITd17eI5jBYEkNzydLstkMn6QtSxr0aJFXV1dlmU5jkMeZE5C5UWWk6hhjBGTptMpz/MiR77bcAx8NBxiBQCulAKNjLF9+/aFYQgMTjrpJETcsWNHgWgWBKhSyooCOTSw9vZ2RBwyZIiUwDnfvn271prYk7QWme4AEIZhEASc5w2CBYG0bUFBs87OzpNPPlkppZT61a9+ffDgwUgg+DRmE+PoA05ukf8aBIHruiNHjpw2bVosMtJr2JHRSv8Nw5Ckn2Bcoz548KCUEjUkk8mampqPPvqoACSjlj/5iUg/GKHueZ7neZWVlcKCIPTIVteaQqIIAAcOHOjs7KwdMrh6cOXBgwelCoiFLSu3MCkCQLGcMFTkeluWVV5eXltbu2fPnjvuuOPgwYOJRAIAfN830lB3nxmzdJRCcueJoydPnjxlyhToviBMlISiB+Z+/BmNWvBceIFxoGhAV1eXifLEKb52DRUfSI+615M451u3bt21a1dJSclZZ50VyhCRSSnJO4IITQDQOheTpkAJAJxyyimnnHLKxo0bOzs7yT0NgoC0Nqkd3Z1URLR4LcsigUvCkf4b1/L0LQMu6zUGx3aUVkIIKSUg9PnMkalIQM07Ih9RG7NZa93UdPDJJ/9QU1NzwQUXDCof5NgOADhOIvoKaVUGkW5NJBJk98yfP7+zI/P0009ns1mDIAAQaoio8hDJFiKSj+SMkndg7HnOuREdhuLjCsIAAGzbVkppTZFmofsTtS8WUI5xTHvMIWNs2bJlW7dunTFjxpw5c6iXxEeMMeJTYlJSOL7vc85vuOGGs88+u76+fvXfXrcsx5hKpIj6XF+GKPRHYBFenPNsNhuGYeSMaMOhR7BnGTDOuBCCBB21k09w90mfInfGcmsnfo9WnG3be/bsWbp0aWlp6e0/+P6FF55fXl4ehqHWYFmO4RTLssikd5zE3LlX/PNdd3nZ4NFHf7N3714DisGCFFQ+HEyMigQLIpJGinMo9dbMUJ+EgBp1R0cHY4wLZuRD4ah82mRkn5YzycRnnnnmoYceOumkE5YvX/6Vr3xlxIgRJNQAgMSf1joMw+HDh3/rW9+65557lIJly5Y999xzlBeByLihlYuIlCDpU6jFISPoKXhoBJH5FkZJgZ6sCQAAtmXblk3+Ht2hPhROA5CXjwsjkqEAIIQ4dOjQfffdxxhbsGDBA/f/fNWqVStWPrdu3bqPPvqIwulDhw6dPn36ueeee+EFX0TEJUuW3HXXXdmsh4hKSbLDpk2bNn36dELEqBToYyK50VGIOHLkyIqKinQ6fcstt4RhSCI+ns6i67h/QbwVeD7nvKqqqqysDCLe7JcMHeBCB4OmlFII+8CBAwsXLly3bt2PFv/4q1+9/KuzL29paWtpaWltbS0rK6utrXVdl3O+beuO733ve88995zrukHoM8hFg5TC6dOn3377DxEVY4IxBOCIykRCo2tgsfwV54ySQlrDnXfeKaVkjEW2sGZMICojl2M/GQBYPJcKs2yhFSIiSYyjAijLWcgMgKNmnFmYMywEIhPCMquDVI3WElFJCb///RPr1q2bOXPmjBkzhg4dalnW8OHDtdZ79+7dvXv3Sy+9tGLFih07dgDTfpAFQGCMg6UUMhCvvbZa8H9JplytAEE5dgJBAXLGkYGgnwDAo0iSWeNEhrkYQ5qS6GdumfdY+BSaSqVS06dPLylJUkiwB4ca9dgn0EerFIfeat7d2Nj4wAMP/Pa3v62pqRk+fHhJSUlra+vHH3+8f//+9vb2yD4VMVtGg+IIuGb1G2+/tZacSHJvIoDidhtgd+1hAIoBehg+AIjHaOJi1PdD27ZHjRq1cuXKdGlSKZXJZCzLKlzZFAso06Tle9Hhm93DZdzzPN/3W1paGhoaSC2Qg8Q5tyyrh1VI7orgghJExGt+4HPGuzUeFVCI2H26SXIjzkTdv9K3WHTsRCaT2bt3bzabVRKEEORfFA7MMSoWI8hIq5A1g4iUWI6rURKCSimlFQOGiCeeeOLpp59uDEz6inFDzTSoSCnHZyXOoT2+IkQ32958JQgk53zEiBFCCGHlmLdfin5AANUAGoAdocROygByI+xpZpGwi7wgauGwATRr1qy7777btnlHR4asV/NFAwQ5lXHDiB5gjIVhGH+X+YrWEnpqeQAAy8ql4MvKylCDqZYoHItjxKG2bVMhAouKGwzvxK+JSCM7juP5nm3bjsPfemvdhg0bKisrTeFCD2vUtizWPQJND1C+qIexCQCOY/V4kn5LQZZkMjl27NhUKpVKpQqJxsapaECJK7HAwk/DKSZEArEIFsQs8yiqllPQjuNICatWrfrRj35EcgB6aRjGmJJBb9QgsjfMK8zPfMrKshzP8+rq6p5//vkxdaM8z6MgS+G4HF0ONaNDzNn8xvkBAELWrNN40Bcwt1rJjyRpSLVQ8ZV++EWxl8bvG8sBoiQSRuVN0N0lIQql4oy3t7cLIVBDGIYVFRVdXV2FD7lo15NrTV6mhEjn9H6ISteiutHDvEzFB9Ez3YaU0xuAjuNwxo17g5CzwHRUd5YTvoA9EnnxDmitlY4C/lELNENKK43ayATHcRCQATMyHQBs2/Y8jyIvBVKRHGrcEoKS0CFBWVyD3YkDACVOksmkbTOtdcJNICLn3HEcExDQWlvCUkoJfhjN+AxRII5MH+ozCQGppOu4iJj1srZlkyq3hKU1kHdEoRzoLpcKoSIBdZ1kGKggkJSNcZyElFJKTZ5GX4K1f0vBdZJZLwsAnucFgf72t789d+7cTCZDtY++71OYKgzDnJuvQuiVK0ZEiqgSoLTkKVvDOScTmOYmDEOSQo6TaG1traysHDlypLBywdBjoeUp0eQ4lucJCutCt8nsaUIh9q278vU162VzHJTNbt26lZJFqVRKSuk4TiqVUkrV1taWl5c0N7cfOHDAthJ9Nksy1ISvqIfJZDKVSpWkU4cONplUAk1PRUVVSTrhZcMgCBzH6q3lPpGKBJTWuFbgZYMLzr9oxEkjwRjSfXlQqPvuVr7uuq6bzWa3bdv25JNPrlq1ChHT6XQ2m7Vtm6LRQogbbrjhm9/85gsvvPDggw+GgRdX4r01O1k/BFB5efmdd945efLkJUuWvPTSS6Yax3GchQsXnXvuuU888cRll11WWpoKw5DSMIUjUySgRk7X1FQuWXJPGGrH4WGIts0AoHepRR4GzVtqLSVYFjzyyG+uve7a9vb2MAxJQDPGNOqSVEkYhs3NzbbNmpqa6uvrw8A7codJ4SAgZ7y6urqzs5MLtmPHjvfff19pJbggm2zBgut836+vr582bdqQoYMBgHNOucICqfglL6ViDMIQ1q5d29zcnEolye/uezx55Ho+Dq2qqpo4cTxELjkChmFIoABANpuFKPplWK93GAEiAxMRETXnQmtkDC2LW5YVBpJWutJKaeXYjpEMFRUVxrro7W4dmYoCFCkyphiDzs6OhQsX1te/77puzgZmGpD3/NlPuuzLM8eNe5DUelR7EnIOWmvOcnE5RNQahBBKhxp1ny5GFCrJXSMgTXkQBLZjJZNJalwpFYSBA7lsdiaTSSaTWoGU0nXdgQqOHHaru/cRgErlHQEAUgWZTFdLa5MJqlMYuEdxbIGi3TzW1t5i23YQehql49hB4EPOMhcapVbgui4wzUXOETiyXUNMqlAzxrgQoZLAmUYIlbRsOwhDy7JQamQgLEtpzTj3g4ALoAsmjr7radkcAICBUsp2BBVnAUA0DfHwTDGbErXWnIPJsAPQZiGOqIXgSpl8sjaJJpLc3dynKCDLYpFZOJxoOuxrkG3UIxTQ5/UnUpGAep5HkoVMYkKTNqQQ9R5YIc2artu2TRsGXNelkJ1lWYSsUpQOYZxzy8plTyny0qM1Y40aN99Yo3EXgARIf82jfFQkoOl0OrKEHTL0IljzCLLCKHqSB74k091YuDR/puwgUjU56/3Ir4gLQQLRhDjjUZJ+ycp8VCSgmUzGxDI8zyM7n/pEHY7bgxjlFAsn0t3k1zqOwxjz/WwikfB9HxEB0NQikCNvWRaA7g1rnBmJE+OV5nHejBc0fBpuLRJQ27bJFM1kMlVVVZWVlaYTiGgqcyDiCCq/KZyam5sfe+yxtevWmpZd1+acp9PpZDK5b9/HBEQmkxVCDB0yvKOzrXe5ZDxcQlDS8k8kEhUVFVS6Ap+UdOsvFQkoA6EkKglDamvvvffebDZrWZbnecaUM/UZkdjqH6Comeu6/3TGZ6688krCwrI41U9kMpl77rlvzZo1SqmSkuTll18+evToVEkC+pItGJWUUvUoXZSUlAwbNoz8Joh0VLxq89NQkU1QNEEIkBLGjx+fyWSo4tAMyQBKAeN8gPYZcwMA1IwxBkwTmlprKQPaVaa1Xr78X40TMXjw4OnTp2s8HAyMt0xfZ4yRgUkXjuNQxN5o9nwlN0XwbLFmk2VJKREhk8n84Ac/2L59u7AYlYOFYSiEGDJkyP3339/Q0PDQQw+1tLRw1veL8ikTChFlvS6q3hFC0IomVlq37l2tdSKRkFKvXPnC8uXLTcl5D2KMkTtk8OWcV1RU3HzzzePHfxZiopNMBXqd1tp1Xa0H2LA/EkXlQdDV1fX222+vXbtWWMzEhDKZzIgRIxhj7e3tL7zwQltbG5UjFE65vco6NOVQYei7rhuZRzydTpOy3rdv34oVKxD6TkxSDYtBjQySioqKb3zjG1JqysGZEQkhSGoBQCaTYQxc1zV3CqTilZLWGhFSqVRbW5tGrUM610F3dnYCgFKKajxzGU3dv/3vnFlBGADkUiaJRCIMc6XMZCR1dnZSVJQC7FLJPtsxeeO4b85y6SNOGt/8lmpUKVpKooBKK45Fko7MQ4pvz5gxY+zYsbkNADxXNVddXe26bk1NzcUXX9zV1ZVvkvMJKa0AEW1HNDY2bty40fNywSSK3TmOSzIBESkPmred7sk4kymRUiqFxO/G/qMnyQqkJa+jLaSFI1O8XnMcRwhIp9P33POz5uY2svApslCSTiKibdt1dXWPPvooi4psCycGgqZn6dKlDQ0Nvu+T70BBPN/3SUFxzqqqqk488cQg7Dt8RyudvgsRoOl0uqSkhDGWTCZpqdF9MnJpuwV1mArNjoUMJREehuh53quvvtrc3EwVw1S7EoRePN1IG4/71T5n1tixYydOOstxHHI9KVwQ5TyElJLE3MyZMydPnpyLLfRFpMoJGtJpiUSirKyMcwiCgKqmAEAplUqlqDjddV2lFDn7NIv9QKZf4zSklEYE22bZLN52221btm6xRC7xqbRiDAkIy7LMvph8o+37Pohbbrll7GdOIyYiKGNvV8lk0rKspqYWGeoTTjghH4dCd0DJCKFeffzxgUwmU1dXN2nSpIaGhvXr10sp//a3vx04cGDHjh1CCMbA2NSFI1M8hyqlSIaWl5dzxs27aRcFLVJEpDRsv91kBIKMJJp5KZmfluVks9lHHnnk1VdfzXR5FMTru5koMkLGE9khpPrLy8vfeeedefPm3XXXXcuWLdu8eXM2m33w5w8mE8nq6urcUSnRZPQDmfy/yjMtDIBpKUPLEhCVhDDGNEohhFQBY6Y+lCxHDEM/X2v5ORfJZooNiUvZ7biBffv2HTp0CBFJDvSKy+RKao0Ypf/SrHBmkeVnWy4gd52kVmAaj5tZx0iGQoQFbWNRWgEglXX0ehBjP/vReCaTyWQyJpFrQq6kl+gmGRuJRML3s32+l06L4dGGUcq4WZYFCBq1YzmMMVNOwIC5ruv5Hq2qMESahmNR6EBbPTgH13UvuOCC4cOHM45mo1x3yhP5B4D8HJpMJs844wyK4BGDGECNMCUFLaX0PC+fi0gPUyw1Z7FKqbVGjSKq/u7s7Ewmk2R++r7vOm4ikVBK2TYj2TVQS/5IFIZhNptVCqqqyu+4444gCBJJJ48NfCRA85Hv+6WlpbYtzCI1cbYo0cJIGrque+aZZ1ZVVfRq4/AbHcehQmStdU5bCkcpVVJSUldXV16erqysnDZtmlndtLlca1BKlZaW9qvnxVaOuK5t24xBV5f/8ssv79+/X1iMvPhezxYDKBkuXV1dr7/+OkWMVLQnmRAxMq66uvr222+fOvXcXm3kzoSgaaZZ8TyvrKyMxJTjOLS0GYdLZnxxypQpiUSio6ODtlKnUg7pQvOuAqn4NDIAcA6dnZ2LFy+u/6DesvLtOCtmyZMDTgfXqO4bV41ZyhijU7Y+/PDDxsbGXm3k3kjLnOLQEG3+PfHEE2tra8vLy/fv319fX19ZWVk3ZrTnSc/zGhoaSktLR40alUqlqFjsWJQzsqg6O7dhjQvLEnnszWKUEm0qpldANH8iOpbJVJL6vr9///4f/vCHfR3+dfhIEXPMA+mo8ePHL1q0aOjQoRs3brz99tu3bNkyatSoxYsXT5o0afeeXT+6846uzuxTTz1VWpoia//o5+UBjIuWzWbLysqUVsrLlWv1eraYRI2xPU3Vfdx/NdVI5Ma0tbW1tPTWGzlAo/i0RW5PbW3tNddcM3HixA8//PDKK6/ctm2b53k7d+7MZDIPP/zwxIkTb7rppnvvWeL7PmNAMzHA0SY6QQwgd0ih1jlT2bZtOoCAxmny8r0aYLGf/aZ46JfFNoCawrmoiFebQNThF+eiSpapBaupqXn66afPOuus+vpNc+fO3b59O1U1IeJbb711zTXX/PGPf7z00hk1NTUl6SSVpZBWhIIzJZ+sK4zi7nHQRBiGjOUMPYqtQ7QDoTf1E8ae+7EMGYYl2550DsWPSXvQNf2KrHqKJCDiaaedtmzZsilTPv/BBx/ccsst5F/SciY7ae3atbNnz3733Q0TJ06sqalhDEpLSxHxCK5zb/pkDu2zqSh9CLZtX3zxxePHjwemTSCjx7MAENWNfloybgxxqJRy5cqVVMEtpTRpUfKsiEhW1NTU3HfffVOnTl27dv1NN9301ltvUEURARqGvhBMKblp06YFCxb84he/GD9+vOCCzj3pV7FYIUe1UYA2dxGGatmyJ6oqa1984d+0QtQY+DoMEBE9L9Aae3201joM1YB8lEI6N1Fr9Lygra3jC1+Y1uNwrcg8EOYUt7KyQWvWvKEUvv/+B6eeejpjjM4QZNH+b/qi4zicW7btTp9+/sGDTajx3fWbRo2su+KKryt1+FS1I1NBHEqLnTqM0Z5DRAxDzRjbsGHD3r17uciXICqGQ/MtMbIfdezgi+bmZgCgFKFxh8IwFMImh3X06NEPPvjg+PHjV69e/d3vfnf37t0kryIRrMyGiiAIKLnywQcftLe3V1dVGpOr8J4XsxITiQS93nF4c3P7rbfe+t5773GRDwU646J/5Yz5KAiCdDpN7iAVNLe1tZGDSA8YsUiBpTFjxvz0pz8977zz6uvrFy5cuGHDBsp65urzLQq40HFxXCmVTKba29vHjBmjtdaaMkusvLycsUK7WhCgpimtwbLEoEGD0un05s2bL7/80kQiQeVHXIDneflcz37n5fM4J0KI1tbWXP201pSpJxuT1JQ5GCcIgqqqqqVLl5533nmNjY1z5szZsWOHeVJF55IIwbQ+HB+gMn46n4dz6OjoCMOwsrKy8J5/4tl33dY7XZSWlqZSqffeew8AEgln0qRJQRgQmvowydjPw8fXFEg6D9EZIiaQESVCDm/jhsiAGz169JNPPnn++edv2rRp7ty5O3fujKsyRLRtoTWdepybbEr5hWE4ZsyYklRpGOKuXbt83x97+rjCAS30dEYjkn3fb2lp+9IXZ5x4wqjGv29Dja++srq8rIoOrjTjib/iCMfD5jOP+jGAWDt0bVnWuHHjnn/+eUR88803zznnHON3ki9LT1KvWHSQKGkwBnZpuuJn/3xvZ4efzchvzv/2iJNGb/nHzgJRQvyk4y57qzattecFP/nxzwDs3/3Pfw0D7Ozw5s+7mnOLDhIyE25Z/Thp99MToWbb9siRI1euXNnV1bV58+YJEyaQKicDvrd6MdOQO3uUOZ8946x1a99DjQ2bt04YP/nSGV/Vqk9sigJUxc62jYP7/qaG2prh53x+6q6de1Fj/ft/Hz26znWTrpskTI3tdmSrvr8cmu95103S4aHV1TWrVv1HNutv3vz3kSNPIeMpkUjFz4KlLiUSCbpw3SQtL8dJlJVWPvTzX8oQUePtixYnE6UvrPy3gQTUgKijc2zov4GvF9/xk/KyqgfuX0rnbv/5z8+efvpnALjrJg0jUIS4OI7r5wTwVCp95pkT/vKXl4NArl+/4dxzp9LhrLbtEtbxk3XNNsDotAaeSKSGDTth0ffvCHyNGl/5j78NG3rSf/vGvIMHWrAgA7QwQOPIxsFFjR9/dGjm5bNPGH7yCytfznQFnhe89dY7X/vaf62urqHh0YnI8ZH0/sRPpi3kk68dzq1x4854+uk/ZbP+22+vnTz58wB0hHPui46TMCc0UzsAnOSmZTklJaXnnXfB7363vL29ExHXr98wYcLZdXWnPfnk0+aA9gKpoGJt7HWql9agFaxfv37+/Pmtra1PPPHE+RdMBYCOjq41a9Y888wza9eubWtrC8NQK0im3L5c0oGkdDq9ZMmSSy+9pLFxyzXXXPPBBx+UlpZSHtsYAGRjJRIJE6miv3BRV1c3Z86cL33pS7W1gwFg+/adV1999SuvvLJ06dLrr7+2vz0p8th1E4L6wx+eXLhwoVLqf3zne1dcccXgwRUAgAhdXV5nZyciMsaDwM9XK1CEQu+TSkpKbNtOJKy2tq6mpibadpdMJk3wVEcl0UZw0Z2ysrKSdIIxUApJj1177bV79+6+8cYbb7311mQyqWNnRRRE/eJns/Bp9QeBRMTXXlt93nkX1NYMv+zLX/nD75/+R+N2EurH8kNvlCGq6A81aIUUaqAPSUbU6HvK3KQHwlA1NbX8+7+/smDBdbW1Qz/zmX/69a9/Tbsy+gVOP5b8EUhrDcB37tz5+OOP/+pXv9IKhgwZ8rnPfW7SpEm1tUPS6TRFxvobsT/aRLUnHR0dO3fubPxHw7vvvtvQ0NDV1TVz5mXXXXfd5z73uTAMKXqic0dkFBqBLBLQIAjISI7eB54XfPjhhw//4pE1a9ZQhkdrpLSdEGYX09GifKPIt1QZYxRJSafTGiUFIa+66qovfGEKGQBaa7L3KLdKf6KgEPq0HIpoUBME7s6dH27fvn3//v0H9h8iMYoU9O7/BsWjR4hIIRLKJJ966qlVVVWJREIIZo6S6p68OcocCt0TZ4Y8L3BdhzGgiIPr2oDg+UF/q++OAbFcxSgAACIolVOzhpTKZcV93yeHpaBmiwVUa61pR1ufyEKUDioi/3EMKAgk7VsgMyBuCZhYFIVg+ttykYCGoS9yf3KiG5mEHSUqqLtmr83RpP6ZXyRajQIwhnbvHGd/s57Fcyj9Q7ZUTJAfrnkz0xuGoW27Rb3laBHlpWP5R4wrWArxmRhVv4L2xQOqojOVza04jr0m/z/jwicyPEh9NvAhYhG7wT6tlj9OPeg/L+P8X0rHAR1gOg7oANNxQAeYjgM6wHQc0AGm44AOMBUEqLFVKcBs7pAlb351hBbiv6RrqoGJHzAavauYDxH9mXt6BRX/9Gi8wJGq6O8wUOYmKnsyp+/mHutzd8j/BuQXbVF3DJpYAAAAAElFTkSuQmCC" alt="얼굴빛" class="gas-splash-logo" />
+      <img src="logo.png" alt="얼굴빛" class="gas-splash-logo" />
       <div class="gas-splash-title">얼굴빛에스테틱</div>
       <div class="gas-splash-sub" id="gasSplashMsg">예약실을 불러오는 중…</div>
       <div class="gas-spinner" id="gasSpinner"></div>
@@ -557,8 +657,8 @@
   </div>
   <div class="topbar">
     <div style="display:flex; align-items:center; height:100%; overflow-x:auto;">
-      <img src="data:image/png;base64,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" alt="얼굴빛" class="brand-logo" />
-      <span style="width:1px;height:20px;background:rgba(197,155,95,0.42);margin:0 6px 0 2px;flex-shrink:0;"></span>
+      <img src="logo.png" alt="얼굴빛" class="brand-logo" />
+      <span style="width:1px;height:20px;background:rgba(184,150,88,0.50);margin:0 6px 0 2px;flex-shrink:0;"></span>
       <div class="nav-items">
         <button class="nav-btn active" data-tab="cal" type="button">스케줄</button>
         <button class="nav-btn" data-tab="cust" type="button">고객</button>
@@ -589,7 +689,7 @@
         <button class="btn-sm" data-calview="month" type="button">월간</button>
         <button class="btn-sm" data-calview="list" type="button">리스트</button>
         <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);font-weight:700;padding:0 4px;">칸높이
-          <input type="range" id="gridZoomRange" min="44" max="112" step="2" value="64" style="width:68px;accent-color:#162238;cursor:pointer;vertical-align:middle;">
+          <input type="range" id="gridZoomRange" min="44" max="112" step="2" value="64" style="width:68px;accent-color:#5B1924;cursor:pointer;vertical-align:middle;">
         </label>
       </div>
     </div>
@@ -615,7 +715,7 @@
           <button class="btn-sm c-filter" data-cf="prepaid" type="button">선결제 잔액 보유</button>
           <button class="btn-sm c-filter" data-cf="dormant" type="button">30일+ 미방문</button>
           <button class="btn-sm c-filter" data-cf="baldesc" type="button">잔액 높은 순</button>
-          <button class="btn-sm c-filter" data-cf="expired" id="cfExpiredBtn" type="button" style="color:#D93838;">유효기간 만료 (0)</button>
+          <button class="btn-sm c-filter" data-cf="expired" id="cfExpiredBtn" type="button" style="color:#A63A44;">유효기간 만료 (0)</button>
         </div>
         <div id="custList"></div>
       </div>
@@ -628,7 +728,7 @@
       <div class="sales-hero">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <h2 style="margin:0;">EOLGULBIT · 매출 · 정산 현황</h2>
-          <button type="button" class="btn-sm" id="btnOpenProdModal" style="background:#C59B5F;color:#162238;border-color:#E5C99B;font-weight:800;">+ 제품 판매</button>
+          <button type="button" class="btn-sm" id="btnOpenProdModal" style="background:#B89658;color:#5B1924;border-color:#E7CC9B;font-weight:800;">+ 제품 판매</button>
         </div>
         <div class="rev-month-nav">
           <button type="button" class="rev-month-btn" id="salesMonthPrev" aria-label="이전 달">◀</button>
@@ -651,7 +751,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <h2 style="margin:0;">홈케어 제품(점판) 판매 내역</h2>
-          <b id="salesProdMonth" style="font-size:13px;color:#162238;">이번 달 0원</b>
+          <b id="salesProdMonth" style="font-size:13px;color:#5B1924;">이번 달 0원</b>
         </div>
         <div id="salesProdHistory"></div>
       </div>
@@ -676,7 +776,7 @@
       <div class="modal-head">
         <h3 id="bkModalTitle">새 예약 등록</h3>
         <div style="display:flex; gap:6px;">
-          <button class="btn-sm" id="bkInstantBlock" type="button" style="background:#162238;color:#FAF7F2;border-color:#C59B5F;">🔒 바로 막기</button>
+          <button class="btn-sm" id="bkInstantBlock" type="button" style="background:#5B1924;color:#FAF6EF;border-color:#B89658;">🔒 바로 막기</button>
           <button class="btn-sm" id="bkQuickBlock" type="button">시간 막기(마감)</button>
           <button class="btn-sm" id="bkClose" type="button">닫기</button>
         </div>
@@ -684,9 +784,9 @@
       <input type="hidden" id="bkId" />
       <div id="bkQuickStatusBar" style="display:none; gap:4px; margin-bottom:10px;">
         <button type="button" class="btn-sm qst-btn" data-st="예약확정" style="flex:1;">확정</button>
-        <button type="button" class="btn-sm qst-btn" data-st="시술중" style="flex:1; background:#FEF3C7; border-color:#D97706; color:#92400E;">시술중</button>
-        <button type="button" class="btn-sm qst-btn" data-st="시술완료" style="flex:1; background:#E5E7EB;">완료</button>
-        <button type="button" class="btn-sm qst-btn" data-st="노쇼" style="flex:1; background:#FEE2E2; color:#B91C1C;">노쇼</button>
+        <button type="button" class="btn-sm qst-btn" data-st="시술중" style="flex:1; background:#FBF1DE; border-color:#B47B22; color:#7A5218;">시술중</button>
+        <button type="button" class="btn-sm qst-btn" data-st="시술완료" style="flex:1; background:#F0ECE6;">완료</button>
+        <button type="button" class="btn-sm qst-btn" data-st="노쇼" style="flex:1; background:#FAE9EA; color:#9B2C36;">노쇼</button>
       </div>
       <div id="bkCustomerFields">
         <div style="margin-bottom:8px;">
@@ -697,10 +797,10 @@
           <div><span class="lbl">고객번호 (넘버링)</span><input type="text" id="bkCustNo" placeholder="예: 001" /></div>
           <div><span class="lbl">고객명</span><input type="text" id="bkName" placeholder="예: 김*나" list="custNameList" /><datalist id="custNameList"></datalist></div>
         </div>
-        <div id="bkBalHint" style="display:none; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px; margin-bottom:6px; background:#EDF2F8; color:#1E3254;"></div>
-        <div id="bkChartHint" style="display:none; font-size:11.5px; padding:6px 10px; border-radius:8px; margin-bottom:9px; background:#FAF7F2; border:1px solid var(--border); color:#5C5250;"></div>
+        <div id="bkBalHint" style="display:none; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px; margin-bottom:6px; background:#EEF1F7; color:#1E2A47;"></div>
+        <div id="bkChartHint" style="display:none; font-size:11.5px; padding:6px 10px; border-radius:8px; margin-bottom:9px; background:#FAF6EF; border:1px solid var(--border); color:#5C5250;"></div>
       </div>
-      <div id="bkOverlapWarn" style="display:none; font-size:12px; font-weight:700; padding:7px 10px; border-radius:8px; margin-bottom:9px; background:#FEF3C7; color:#92400E; border:1px solid #F59E0B;"></div>
+      <div id="bkOverlapWarn" style="display:none; font-size:12px; font-weight:700; padding:7px 10px; border-radius:8px; margin-bottom:9px; background:#FBF1DE; color:#7A5218; border:1px solid #C8963E;"></div>
       <div class="row2">
         <div><span class="lbl">날짜</span><input type="date" id="bkDate" /></div>
         <div><span class="lbl">시작 시간</span><select id="bkTime"></select></div>
@@ -758,15 +858,15 @@
           </select>
         </div>
       </div>
-      <div id="bkTimeSummary" style="font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:8px;margin-bottom:9px;background:#EDF2F8;color:#1E3254;border:1px solid #CBD5E1;letter-spacing:0.2px;">10:00 ~ 11:30 (90분)</div>
-      <div id="bkTimeWarn" style="display:none; font-size:12px; font-weight:700; padding:7px 10px; border-radius:8px; margin-bottom:9px; background:#FEE2E2; color:#B91C1C; border:1px solid #F3C5CB;"></div>
+      <div id="bkTimeSummary" style="font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:8px;margin-bottom:9px;background:#EEF1F7;color:#1E2A47;border:1px solid #CBD3E0;letter-spacing:0.2px;">10:00 ~ 11:30 (90분)</div>
+      <div id="bkTimeWarn" style="display:none; font-size:12px; font-weight:700; padding:7px 10px; border-radius:8px; margin-bottom:9px; background:#FAE9EA; color:#9B2C36; border:1px solid #EBC5C9;"></div>
       <div id="bkPayWrap" style="margin-bottom:9px;">
         <span class="lbl">결제 방식</span>
         <select id="bkPay">
           <option value="선결제 차감">선결제 차감</option><option value="회원권 신규/충전">회원권 등록·충전</option><option value="선결제+카드">복합(선결제+카드)</option><option value="카드">카드</option><option value="계좌이체">계좌이체</option><option value="현금">현금</option>
         </select>
       </div>
-      <div id="bkNewMemRow" style="display:none; margin-bottom:9px; padding:9px 10px; background:#EDF2F8; border:1px solid #CBD5E1; border-radius:9px;">
+      <div id="bkNewMemRow" style="display:none; margin-bottom:9px; padding:9px 10px; background:#EEF1F7; border:1px solid #CBD3E0; border-radius:9px;">
         <span class="lbl" style="margin-bottom:4px;">회원권 등록·충전 금액 (고객번호 자동 부여)</span>
         <div style="display:flex; gap:4px; margin-bottom:6px;">
           <button type="button" class="btn-sm bk-mem-amt" data-amt="500000">50만</button>
@@ -791,15 +891,15 @@
         <span class="lbl">복합결제 중 선결제 차감액</span>
         <input type="number" id="bkPrepaidPart" value="0" step="1000" />
       </div>
-      <div id="bkShareRow" style="display:none; margin-bottom:9px; padding:9px 10px; background:#FAF7F2; border:1px solid #E5DFD6; border-radius:9px;">
+      <div id="bkShareRow" style="display:none; margin-bottom:9px; padding:9px 10px; background:#FAF6EF; border:1px solid #E6DED3; border-radius:9px;">
         <span class="lbl" style="margin-bottom:4px;">가족·지인 회원권 검색 (타인 회원권 차감 시)</span>
         <input type="hidden" id="bkShareOwnerId" />
-        <div id="bkShareSelected" style="display:none; align-items:center; justify-content:space-between; gap:6px; padding:6px 9px; margin-bottom:6px; background:#EDF2F8; border-radius:7px; font-size:12px; font-weight:700; color:#162238;">
+        <div id="bkShareSelected" style="display:none; align-items:center; justify-content:space-between; gap:6px; padding:6px 9px; margin-bottom:6px; background:#EEF1F7; border-radius:7px; font-size:12px; font-weight:700; color:#5B1924;">
           <span id="bkShareSelectedTxt"></span>
           <button type="button" id="bkShareClear" class="btn-sm" style="padding:2px 7px; font-size:11px;">해제</button>
         </div>
         <input type="text" id="bkShareSearch" placeholder="회원권 주인 이름·고객번호·뒷자리 검색 (예: 오은지)" style="margin-bottom:0;" />
-        <div id="bkShareResults" style="display:none; max-height:140px; overflow-y:auto; margin-top:5px; border:1px solid #E5DFD6; border-radius:7px; background:#fff;"></div>
+        <div id="bkShareResults" style="display:none; max-height:140px; overflow-y:auto; margin-top:5px; border:1px solid #E6DED3; border-radius:7px; background:#fff;"></div>
       </div>
       <div class="row2" id="bkStatusSourceWrap">
         <div>
@@ -828,15 +928,15 @@
       <div style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
         <button class="btn-blue" id="bkSave" type="button" style="flex:1; padding:11px 14px; font-size:14px;">저장하기</button>
         <button class="btn-green" id="bkCompleteDeduct" type="button" style="display:none; flex:1; padding:11px 12px; font-size:13px;">시술완료 + 선결제차감</button>
-        <button class="btn-sm" id="bkQuickToggleMem" type="button" style="display:none; background:#EDF2F8; border-color:#162238; color:#162238; font-weight:700; padding:10px 10px;">💳 + 회원권</button>
+        <button class="btn-sm" id="bkQuickToggleMem" type="button" style="display:none; background:#EEF1F7; border-color:#5B1924; color:#5B1924; font-weight:700; padding:10px 10px;">💳 + 회원권</button>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between;">
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button class="btn-sm" id="bkOpenChart" type="button" style="display:none; background:#FAF7F2; border-color:#C59B5F; color:#162238;">📝 오늘 차팅</button>
+          <button class="btn-sm" id="bkOpenChart" type="button" style="display:none; background:#FAF6EF; border-color:#B89658; color:#5B1924;">📝 오늘 차팅</button>
           <button class="btn-sm" id="bkCopyNextWeek" type="button" style="display:none;">다음 주 복사</button>
-          <button class="btn-sm" id="bkCopySms" type="button" style="display:none; background:#FAF7F2; border-color:#C59B5F; color:#162238; font-weight:700;">📩 안내문자</button>
+          <button class="btn-sm" id="bkCopySms" type="button" style="display:none; background:#FAF6EF; border-color:#B89658; color:#5B1924; font-weight:700;">📩 안내문자</button>
         </div>
-        <button class="btn-sm" id="bkDelete" type="button" style="display:none; color:#C24155; border-color:#F3C5CB;">삭제</button>
+        <button class="btn-sm" id="bkDelete" type="button" style="display:none; color:#A63A44; border-color:#EBC5C9;">삭제</button>
       </div>
     </div>
   </div>
@@ -874,13 +974,13 @@
           <span class="lbl">가족 · 지인 공유</span>
           <input type="text" id="cShare" placeholder="예: 오은지 회원권 공유" />
           <input type="text" id="cShareSearch" placeholder="공유할 회원 검색..." style="margin-top:4px; font-size:11.5px; padding:5px 8px;" />
-          <div id="cShareResults" style="display:none; max-height:110px; overflow-y:auto; margin-top:3px; border:1px solid #E5DFD6; border-radius:7px; background:#fff;"></div>
+          <div id="cShareResults" style="display:none; max-height:110px; overflow-y:auto; margin-top:3px; border:1px solid #E6DED3; border-radius:7px; background:#fff;"></div>
         </div>
       </div>
       <span class="lbl">1:1 맞춤 차트</span><textarea id="cChart" style="min-height:70px;" placeholder="피부상태, 선호 압 단계, 주의부위"></textarea>
       <div style="display:flex; gap:6px;">
         <button class="btn-blue" id="custSave" type="button" style="flex:1;">저장하기</button>
-        <button class="btn-sm" id="custDelete" type="button" style="display:none; color:#D93838;">삭제</button>
+        <button class="btn-sm" id="custDelete" type="button" style="display:none; color:#A63A44;">삭제</button>
       </div>
     </div>
   </div>
@@ -927,7 +1027,7 @@
 
   <div class="modal-bg" id="histModal">
     <div class="modal-sheet">
-      <div class="modal-head"><h3 id="histTitle">고객 이력</h3><div style="display:flex; gap:6px;"><button class="btn-sm" id="histMsgBtn" type="button" style="display:none; background:#FAF7F2; border-color:#C59B5F; color:#162238; font-weight:700;">📩 안내문자</button><button class="btn-sm" id="histClose" type="button">닫기</button></div></div>
+      <div class="modal-head"><h3 id="histTitle">고객 이력</h3><div style="display:flex; gap:6px;"><button class="btn-sm" id="histMsgBtn" type="button" style="display:none; background:#FAF6EF; border-color:#B89658; color:#5B1924; font-weight:700;">📩 안내문자</button><button class="btn-sm" id="histClose" type="button">닫기</button></div></div>
       <div id="histBody"></div>
     </div>
   </div>
@@ -939,7 +1039,7 @@
         <h3 id="msgTitle">📩 카톡 안내문자</h3>
         <button class="btn-sm" id="msgClose" type="button">닫기</button>
       </div>
-      <div id="msgWho" style="font-size:12.5px; font-weight:700; color:#162238; background:#FAF7F2; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:9px; line-height:1.5; word-break:keep-all;"></div>
+      <div id="msgWho" style="font-size:12.5px; font-weight:700; color:#5B1924; background:#FAF6EF; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:9px; line-height:1.5; word-break:keep-all;"></div>
       <div class="msg-chips" id="msgChips">
         <button type="button" class="btn-sm msg-chip" data-tpl="0">첫방문 확정</button>
         <button type="button" class="btn-sm msg-chip" data-tpl="1">체험단 안내</button>
@@ -952,7 +1052,7 @@
       <textarea id="msgBody" spellcheck="false"></textarea>
       <div style="display:flex; justify-content:space-between; align-items:center; margin:0 0 8px;">
         <span id="msgCount" style="font-size:11.5px; color:var(--muted);">0자</span>
-        <button type="button" class="btn-sm" id="msgRefresh" style="padding:3px 9px; font-size:11px; border-color:#C59B5F; color:#162238;">↺ 자동 채움 다시 불러오기</button>
+        <button type="button" class="btn-sm" id="msgRefresh" style="padding:3px 9px; font-size:11px; border-color:#B89658; color:#5B1924;">↺ 자동 채움 다시 불러오기</button>
       </div>
       <button type="button" class="btn-blue" id="msgCopy" style="width:100%; padding:13px 14px; font-size:15px; font-weight:800;">📋 문자 복사하기</button>
       <div style="font-size:11px; color:var(--muted); text-align:center; margin-top:7px; line-height:1.45;">복사한 뒤 카카오톡 채널 채팅방에 붙여넣어 보내세요<br>복사가 안 되면 본문을 길게 눌러 전체 선택 후 복사하세요</div>
@@ -1006,7 +1106,7 @@
       </div>
       <input type="text" id="chSkin" placeholder="오늘 피부 · 바디 컨디션" />
       <span class="lbl">오늘의 아로마 (오도라타 차크라 7종)</span>
-      <div style="background:#FAF7F2; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+      <div style="background:#FAF6EF; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
         <div id="aromaChips" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
           <button type="button" class="btn-sm aroma-chip" data-aroma="1번 Root(BALANCE·몰약+라벤더)"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#C0392B;margin-right:4px;"></span>1 Root · BALANCE</button>
           <button type="button" class="btn-sm aroma-chip" data-aroma="2번 Sacral(ENERGY·오렌지+제라늄)"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#E67E22;margin-right:4px;"></span>2 Sacral · ENERGY</button>
@@ -1063,17 +1163,17 @@
         <button type="button" class="btn-sm active" id="signTabTerms" style="flex:1;">회원약관 (제1~8조)</button>
         <button type="button" class="btn-sm" id="signTabPhoto" style="flex:1;">사진촬영 · 주의사항</button>
       </div>
-      <div id="signDocBody" style="max-height:220px; overflow-y:auto; background:#FAF7F2; border:1px solid var(--border); border-radius:10px; padding:11px 12px; font-size:12px; line-height:1.58; color:#2C2625; margin-bottom:10px;"></div>
+      <div id="signDocBody" style="max-height:220px; overflow-y:auto; background:#FAF6EF; border:1px solid var(--border); border-radius:10px; padding:11px 12px; font-size:12px; line-height:1.58; color:#231F20; margin-bottom:10px;"></div>
       <div id="signPhotoChoice" style="display:none; gap:8px; margin-bottom:10px;">
-        <label style="flex:1; display:flex; align-items:center; gap:6px; background:#FAF7F2; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px; font-weight:700; cursor:pointer;"><input type="radio" name="photoAgree" value="동의" checked style="width:auto;margin:0;" /> 사진촬영 동의</label>
-        <label style="flex:1; display:flex; align-items:center; gap:6px; background:#FAF7F2; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px; font-weight:700; cursor:pointer;"><input type="radio" name="photoAgree" value="비동의" style="width:auto;margin:0;" /> 사진촬영 비동의</label>
+        <label style="flex:1; display:flex; align-items:center; gap:6px; background:#FAF6EF; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px; font-weight:700; cursor:pointer;"><input type="radio" name="photoAgree" value="동의" checked style="width:auto;margin:0;" /> 사진촬영 동의</label>
+        <label style="flex:1; display:flex; align-items:center; gap:6px; background:#FAF6EF; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px; font-weight:700; cursor:pointer;"><input type="radio" name="photoAgree" value="비동의" style="width:auto;margin:0;" /> 사진촬영 비동의</label>
       </div>
       <div style="font-size:12px; font-weight:700; color:var(--blue); margin-bottom:6px;">상기 내용을 모두 읽고 이해하였으며 이에 동의합니다.</div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <span class="lbl" style="margin:0;">고객님 서명 (손가락/펜슬)</span>
         <button type="button" class="btn-sm" id="signClear" style="padding:3px 9px; font-size:11px;">지우기</button>
       </div>
-      <canvas id="signCanvas" width="320" height="130" style="width:100%; height:130px; background:#FFFFFF; border:1.5px solid #162238; border-radius:10px; touch-action:none; display:block; margin-bottom:10px;"></canvas>
+      <canvas id="signCanvas" width="320" height="130" style="width:100%; height:130px; background:#FFFFFF; border:1.5px solid #5B1924; border-radius:10px; touch-action:none; display:block; margin-bottom:10px;"></canvas>
       <button type="button" class="btn-blue" id="signSave" style="width:100%; padding:11px; font-size:14px; margin-bottom:12px;">서명 완료 · 저장하기</button>
       <div style="font-weight:700; font-size:12.5px; border-top:1px solid var(--border); padding-top:10px; margin-bottom:6px;">저장된 서명 내역</div>
       <div id="signSavedList"></div>
@@ -1084,9 +1184,9 @@
   <div class="modal-bg" id="holidayModal">
     <div class="modal" style="max-width:360px;">
       <div class="modal-hd"><h3>매장 휴무일 · 정기휴무 설정</h3><button class="btn-sm" data-close="holidayModal" type="button">닫기</button></div>
-      <div style="font-size:12px;font-weight:700;color:#162238;margin-bottom:6px;">정기휴무 요일 (빨간 날 처리)</div>
+      <div style="font-size:12px;font-weight:700;color:#5B1924;margin-bottom:6px;">정기휴무 요일 (빨간 날 처리)</div>
       <div id="holWeeklyWrap" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
-      <div style="font-size:12px;font-weight:700;color:#162238;margin-bottom:6px;">지정 휴무일 추가 (휴가·학회·개인휴무)</div>
+      <div style="font-size:12px;font-weight:700;color:#5B1924;margin-bottom:6px;">지정 휴무일 추가 (휴가·학회·개인휴무)</div>
       <div style="display:flex;gap:6px;margin-bottom:6px;">
         <input type="date" id="holAddDate" style="flex:1;">
         <input type="text" id="holAddMemo" placeholder="사유 (예: 여름휴가)" style="flex:1;">
@@ -1138,11 +1238,11 @@
     </div>
   </div>
 
-  <button type="button" id="fabAddBk" aria-label="새 예약" style="position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1.5px solid #C59B5F;background:#121D33;color:#FAF7F2;font-size:26px;font-weight:500;line-height:1;box-shadow:0 6px 18px rgba(18,29,51,0.32);cursor:pointer;z-index:35;display:flex;align-items:center;justify-content:center;">+</button>
+  <button type="button" id="fabAddBk" aria-label="새 예약" style="position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1.5px solid #B89658;background:#5B1924;color:#F7F4EF;font-size:26px;font-weight:500;line-height:1;box-shadow:0 6px 18px rgba(61,15,24,0.34), 0 2px 6px rgba(184,150,88,0.22);cursor:pointer;z-index:35;display:flex;align-items:center;justify-content:center;">+</button>
 
   <div id="smsQuickBar" style="display:none; position:fixed; left:12px; right:78px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:55; align-items:center; gap:6px;">
-    <button type="button" id="smsQuickBtn" style="flex:1; background:#162238; color:#FAF7F2; border:1.5px solid #C59B5F; border-radius:999px; padding:10px 12px; font-size:13px; font-weight:800; box-shadow:0 6px 18px rgba(18,29,51,0.3); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📩 관리 후 차감 안내문자</button>
-    <button type="button" id="smsQuickClose" aria-label="닫기" style="width:30px; height:30px; border-radius:50%; border:1px solid #C59B5F; background:#FAF7F2; color:#162238; font-size:13px; font-weight:700; cursor:pointer; flex-shrink:0;">✕</button>
+    <button type="button" id="smsQuickBtn" style="flex:1; background:#5B1924; color:#FAF6EF; border:1.5px solid #B89658; border-radius:999px; padding:10px 12px; font-size:13px; font-weight:800; box-shadow:0 6px 18px rgba(61, 15, 24,0.3); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📩 관리 후 차감 안내문자</button>
+    <button type="button" id="smsQuickClose" aria-label="닫기" style="width:30px; height:30px; border-radius:50%; border:1px solid #B89658; background:#FAF6EF; color:#5B1924; font-size:13px; font-weight:700; cursor:pointer; flex-shrink:0;">✕</button>
   </div>
 
   <div id="naverToast" role="status" aria-live="polite"></div>
@@ -1363,11 +1463,11 @@
     const { s, e, dur } = bkTimePair();
     if (dur > 0) {
       sumEl.textContent = `${minToStr(s)} ~ ${endLabel(e)} (${dur}분)`;
-      sumEl.style.background = "#EDF2F8"; sumEl.style.color = "#1E3254"; sumEl.style.borderColor = "#CBD5E1";
+      sumEl.style.background = "#EEF1F7"; sumEl.style.color = "#1E2A47"; sumEl.style.borderColor = "#CBD3E0";
       warnEl.style.display = "none";
     } else {
       sumEl.textContent = `${minToStr(s)} ~ ${endLabel(e)} · 마감 시간을 확인해 주세요`;
-      sumEl.style.background = "#FEE2E2"; sumEl.style.color = "#B91C1C"; sumEl.style.borderColor = "#F3C5CB";
+      sumEl.style.background = "#FAE9EA"; sumEl.style.color = "#9B2C36"; sumEl.style.borderColor = "#EBC5C9";
       warnEl.textContent = "⚠️ 마감 시간이 시작 시간보다 빠르거나 같아요. 마감 시간을 뒤로 옮기면 소요 시간이 자동으로 맞춰져요.";
       warnEl.style.display = "block";
     }
@@ -1484,7 +1584,7 @@
       const isHol = isOffDay(ds, dow);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "day-num" + (isHol ? " sun" : (dow===6?" sat":"")) + (d===selDay?" sel":"");
+      btn.className = "day-num" + (isHol ? " sun" : (dow===6?" sat":"")) + (d===selDay?" sel":"") + (ds===fmtDate(new Date())? " today":"");
       btn.textContent = d;
       const lbl = getOffLabel(ds, dow);
       if (lbl) btn.title = lbl;
@@ -1556,7 +1656,7 @@
       const lastDay = new Date(y, m+1, 0).getDate();
       const todayStr = fmtDate(new Date());
       let html = `<div class="month-grid">` + DAYS_KR.map(d=>`<div class="m-head">${d}</div>`).join("");
-      for (let i=0; i<firstDow; i++) html += `<div class="m-cell" style="background:#F8FAFC;"></div>`;
+      for (let i=0; i<firstDow; i++) html += `<div class="m-cell" style="background:#FBF8F3;"></div>`;
       for (let d=1; d<=lastDay; d++) {
         const ds = `${ym}-${String(d).padStart(2,"0")}`;
         const dow = new Date(y, m, d).getDay();
@@ -1565,12 +1665,12 @@
         const list = bookings.filter(b=>b.date===ds && b.status!=="취소").sort((a,b)=>a.time.localeCompare(b.time));
         const pills = list.slice(0,3).map(b=>{
           const isBlk = b.status==="예약마감" || (b.name||"").includes("개인일정");
-          const dotCol = isBlk ? "#6B7280" : (b.status==="시술중" ? "#C59B5F" : (b.status==="시술완료" ? "#9CA3AF" : "#162238"));
+          const dotCol = isBlk ? "#8B8178" : (b.status==="시술중" ? "#B89658" : (b.status==="시술완료" ? "#B0A79D" : "#5B1924"));
           const lbl = isBlk ? (b.memo || "막기") : `${b.time.slice(0,5)}~${bkEndStr(b)} ${b.name}`;
-          return `<div class="m-pill" style="${isBlk?"background:#E5E7EB;color:#374151;":""}"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${dotCol};margin-right:3px;vertical-align:middle;"></span>${lbl}</div>`;
+          return `<div class="m-pill" style="${isBlk?"background:#F0ECE6;color:#5B524A;":""}"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${dotCol};margin-right:3px;vertical-align:middle;"></span>${lbl}</div>`;
         }).join("")
           + (list.length>3?`<div style="font-size:10px;color:var(--blue);font-weight:700;">+${list.length-3}건</div>`:"");
-        html += `<div class="m-cell ${ds===todayStr?"today":""}" style="${isOff?"background:#FBF7F8;":""}" data-ds="${ds}"><div class="m-num" style="${isOff?"color:#C24155;":""}">${d}${holName ? " <span style='font-size:9px;font-weight:600;'>"+holName+"</span>" : ""}</div>${pills}</div>`;
+        html += `<div class="m-cell ${ds===todayStr?"today":""}" style="${isOff?"background:#F8F2EC;":""}" data-ds="${ds}"><div class="m-num" style="${isOff?"color:#A63A44;":""}">${d}${holName ? " <span style='font-size:9px;font-weight:600;'>"+holName+"</span>" : ""}</div>${pills}</div>`;
       }
       html += `</div>`;
       monthBox.innerHTML = html;
@@ -1597,7 +1697,7 @@
       const cards = list.length ? list.map(b => {
         const endStr = bkEndStr(b);
         const isBlk = b.status === "예약마감" || (b.name||"").includes("개인일정");
-        const cls = isBlk ? "blocked" : (b.status==="시술중" ? "inprog" : (b.status==="시술완료" ? "done" : ""));
+        const cls = isBlk ? "blocked" : ((b.status==="시술중" ? "inprog" : (b.status==="시술완료" ? "done" : "")) + ((b.source === "네이버예약" || String(b.id||"").startsWith("bk_naver_")) ? " nav" : ""));
         const matchedC = customers.find(x => (b.custNo && x.custNo === b.custNo) || (b.name && x.name === b.name));
         const noTxt = b.custNo || (matchedC && matchedC.custNo) || "";
         const title = isBlk ? (b.memo || "개인일정 마감") : `${noTxt ? noTxt + " " : ""}${b.name}님`;
@@ -1611,7 +1711,7 @@
               <span style="font-size:11px;font-weight:700;opacity:0.85;">${b.status}${!isBlk && b.price ? " · " + fmtWon(b.price) + "원" : ""}</span>
             </div>
             <div style="font-size:12px;opacity:0.82;margin-top:3px;">${isBlk ? "개인일정 · 시간 마감" : b.serviceName + " · " + b.time + "~" + endStr}</div>
-            ${isBlk ? "" : `<div style="margin-top:6px;"><button type="button" class="btn-sm msg-card-btn" data-msg-bk="${b.id}" style="padding:3px 9px;font-size:11px;font-weight:700;background:#FAF7F2;border-color:#C59B5F;color:#162238;">📩 안내문자</button></div>`}
+            ${isBlk ? "" : `<div style="margin-top:6px;"><button type="button" class="btn-sm msg-card-btn" data-msg-bk="${b.id}" style="padding:3px 9px;font-size:11px;font-weight:700;background:#FAF6EF;border-color:#B89658;color:#5B1924;">📩 안내문자</button></div>`}
           </div>
         </div>`;
       }).join("") : `<div class="card" style="text-align:center;color:var(--muted);padding:28px 14px;">이번 달 등록된 일정이 없습니다.</div>`;
@@ -1643,7 +1743,7 @@
       const cards = list.length ? list.map(b => {
         const endStr = bkEndStr(b);
         const isBlk = b.status === "예약마감" || (b.name||"").includes("개인일정");
-        const cls = isBlk ? "blocked" : (b.status==="시술중" ? "inprog" : (b.status==="시술완료" ? "done" : ""));
+        const cls = isBlk ? "blocked" : ((b.status==="시술중" ? "inprog" : (b.status==="시술완료" ? "done" : "")) + ((b.source === "네이버예약" || String(b.id||"").startsWith("bk_naver_")) ? " nav" : ""));
         const matchedC = customers.find(x => (b.custNo && x.custNo === b.custNo) || (b.name && x.name === b.name));
         const noTxt = b.custNo || (matchedC && matchedC.custNo) || "";
         const title = isBlk ? (b.memo || "개인일정 마감") : `${noTxt ? noTxt + " " : ""}${b.name}님`;
@@ -1658,7 +1758,7 @@
             </div>
             <div style="font-size:12.5px;opacity:0.82;margin-top:3px;">${sub}</div>
             ${balTxt ? `<div style="font-size:11.5px;font-weight:700;color:var(--blue);margin-top:4px;">${balTxt}</div>` : ""}
-            ${isBlk ? "" : `<div style="margin-top:6px;"><button type="button" class="btn-sm msg-card-btn" data-msg-bk="${b.id}" style="padding:3px 9px;font-size:11px;font-weight:700;background:#FAF7F2;border-color:#C59B5F;color:#162238;">📩 안내문자</button></div>`}
+            ${isBlk ? "" : `<div style="margin-top:6px;"><button type="button" class="btn-sm msg-card-btn" data-msg-bk="${b.id}" style="padding:3px 9px;font-size:11px;font-weight:700;background:#FAF6EF;border-color:#B89658;color:#5B1924;">📩 안내문자</button></div>`}
           </div>
         </div>`;
       }).join("") : `<div class="card" style="text-align:center;color:var(--muted);padding:28px 14px;">이 날 등록된 일정이 없습니다.</div>`;
@@ -1692,22 +1792,38 @@
     }
 
     const table = document.getElementById("schedTable");
+    const todayStr = fmtDate(new Date());
+    // [v7] 휴무일(예약 0건)은 좁게, 영업일은 넓게 — 헤더·매출행·본문 열이 같은 비율을 공유한다
+    const isWeekView = cols.length > 1;
+    const closedNarrow = cols.map(d => {
+      if (!isWeekView) return false;
+      const ds = fmtDate(d);
+      if (!isOffDay(ds, d.getDay())) return false;
+      return !bookings.some(b => b.date === ds && b.status !== "취소");
+    });
     table.style.minWidth = "0";
-    table.style.gridTemplateColumns = `34px repeat(${cols.length}, minmax(0, 1fr))`;
+    table.style.gridTemplateColumns = isWeekView
+      ? "34px " + closedNarrow.map(n => n ? "minmax(26px, 0.42fr)" : "minmax(0, 1.2fr)").join(" ")
+      : "34px minmax(0, 1fr)";
     table.innerHTML = "";
 
-    const todayStr = fmtDate(new Date());
     // Header row
     const corner = document.createElement("div"); corner.className = "sched-head"; corner.textContent = "시간";
     table.appendChild(corner);
-    cols.forEach(d => {
+    cols.forEach((d, ci) => {
       const ds = fmtDate(d);
       const hol = getOffLabel(ds, d.getDay());
       const isOff = isOffDay(ds, d.getDay());
+      const narrow = closedNarrow[ci];
       const h = document.createElement("div");
-      h.className = "sched-head" + (ds===todayStr?" today":"");
-      if (isOff && ds !== todayStr) h.style.color = "#C24155";
-      h.innerHTML = `${d.getDate()}(${DAYS_KR[d.getDay()]})${hol ? `<div style="font-size:8.5px;font-weight:600;line-height:1.1;margin-top:1px;">${hol}</div>` : ""}`;
+      h.className = "sched-head" + (ds===todayStr?" today":"") + (narrow?" narrow":"");
+      if (isOff && ds !== todayStr) h.style.color = "#A63A44";
+      if (narrow) {
+        h.title = `${d.getMonth()+1}/${d.getDate()} ${DAYS_KR[d.getDay()]}요일 · ${hol || "정기휴무"} (휴무)`;
+        h.innerHTML = `${d.getDate()}<div class="hd-off">휴</div>`;
+      } else {
+        h.innerHTML = `${d.getDate()}(${DAYS_KR[d.getDay()]})${hol ? `<div style="font-size:8.5px;font-weight:600;line-height:1.1;margin-top:1px;">${hol}</div>` : ""}`;
+      }
       h.addEventListener("click", () => { curDate = d; calView = "day"; document.querySelectorAll("[data-calview]").forEach(b=>b.classList.toggle("active", b.dataset.calview==="day")); renderCalendar(); });
       table.appendChild(h);
     });
@@ -1715,10 +1831,10 @@
     // Sales row
     const sLbl = document.createElement("div"); sLbl.className = "sched-sales"; sLbl.textContent = "매출";
     table.appendChild(sLbl);
-    cols.forEach(d => {
+    cols.forEach((d, ci) => {
       const ds = fmtDate(d);
       const sum = bookings.filter(b=>b.date===ds && b.status==="시술완료").reduce((s,b)=>s+Number(b.price||0),0);
-      const sc = document.createElement("div"); sc.className = "sched-sales"; sc.textContent = fmtWon(sum);
+      const sc = document.createElement("div"); sc.className = "sched-sales" + (closedNarrow[ci] ? " narrow" : ""); sc.textContent = fmtWon(sum);
       table.appendChild(sc);
     });
 
@@ -1749,7 +1865,7 @@
         const slotIdx = Math.floor((yPx / PX_PER_MIN) / 30);
         const mins = slotIdx * 30 + START_HOUR * 60;
         const flash = document.createElement("div");
-        flash.style.cssText = `position:absolute;left:2px;right:2px;top:${Math.round(slotIdx*30*PX_PER_MIN)}px;height:${Math.round(30*PX_PER_MIN)}px;background:rgba(22,34,56,0.16);border:1.5px solid #162238;border-radius:4px;pointer-events:none;z-index:4;`;
+        flash.style.cssText = `position:absolute;left:2px;right:2px;top:${Math.round(slotIdx*30*PX_PER_MIN)}px;height:${Math.round(30*PX_PER_MIN)}px;background:rgba(91, 25, 36,0.16);border:1.5px solid #5B1924;border-radius:4px;pointer-events:none;z-index:4;`;
         col.appendChild(flash);
         setTimeout(() => {
           flash.remove();
@@ -1767,7 +1883,8 @@
 
         const blk = document.createElement("div");
         const cls = b.status==="시술중" ? " inprog" : (b.status==="시술완료" ? " done" : (b.status==="예약마감" ? " blocked" : (b.status==="노쇼" ? " noshow" : "")));
-        blk.className = "bk-block" + cls;
+        const nc = (b.status !== "예약마감" && !(b.name||"").includes("개인일정") && (b.source === "네이버예약" || String(b.id||"").startsWith("bk_naver_"))) ? " nav" : "";
+        blk.className = "bk-block" + cls + nc;
         blk.style.top = topPx + "px";
         blk.style.height = hPx + "px";
 
@@ -1929,21 +2046,21 @@
         shareOwner = customers.find(x => x.id !== c.id && c.share.includes(x.name) && Number(x.balance||0) > 0);
       }
       const balHtml = shareOwner
-        ? `<span style="color:#4F46E5;font-size:12.5px;font-weight:700;">공유 ${fmtWon(shareOwner.balance)}원 (${shareOwner.name})</span>`
+        ? `<span style="color:#1E2A47;font-size:12.5px;font-weight:700;">공유 ${fmtWon(shareOwner.balance)}원 (${shareOwner.name})</span>`
         : `<b style="color:var(--blue);">${fmtWon(c.balance)}원</b>`;
       const expTag = c.expiry
         ? (isExp(c)
-            ? `<span style="background:#FEE2E2;color:#DC2626;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">만료 (${c.expiry})</span>`
-            : `<span style="background:#ECFDF5;color:#059669;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:5px;">~${c.expiry}</span>`)
+            ? `<span style="background:#FAE9EA;color:#A63A44;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">만료 (${c.expiry})</span>`
+            : `<span style="background:#EDF6F0;color:#1F6E52;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:5px;">~${c.expiry}</span>`)
         : "";
       const lowTag = (!shareOwner && Number(c.balance||0) > 0 && Number(c.balance||0) <= 100000 && !isExp(c))
-        ? `<span style="background:#FEF3C7;color:#B45309;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">충전 권유</span>`
+        ? `<span style="background:#FBF1DE;color:#8A6520;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">충전 권유</span>`
         : "";
       const sigTag = (c.signatures && c.signatures.length)
-        ? `<span style="background:#EDF2F8;color:#162238;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">약관서명 ✓</span>`
+        ? `<span style="background:#EEF1F7;color:#5B1924;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">약관서명 ✓</span>`
         : "";
       const singleTag = c.custType === "1회"
-        ? `<span style="background:#FEF3C7;color:#92400E;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">1회 관리</span>`
+        ? `<span style="background:#FBF1DE;color:#7A5218;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;">1회 관리</span>`
         : "";
       const lv = (c.custNo && lastVisitMap["no:" + c.custNo]) || lastVisitMap["nm:" + c.name];
       const totSpend = (c.custNo && totalSpendMap["no:" + c.custNo]) || totalSpendMap["nm:" + c.name] || 0;
@@ -1953,14 +2070,14 @@
         ? `최근 방문: ${lv.slice(2)} (${lvDiff === 0 ? "오늘" : lvDiff + "일 전"}) · 총 ${totCnt}회 · 누적 ${fmtWon(totSpend)}원`
         : "방문 이력 없음";
       const noBadge = c.custNo
-        ? `<span style="display:inline-block;background:#162238;color:#FAF7F2;font-size:10.5px;font-weight:700;padding:1.5px 6px;border-radius:999px;margin-right:6px;vertical-align:middle;">No.${c.custNo}</span>`
+        ? `<span style="display:inline-block;background:#5B1924;color:#FAF6EF;font-size:10.5px;font-weight:700;padding:1.5px 6px;border-radius:999px;margin-right:6px;vertical-align:middle;">No.${c.custNo}</span>`
         : "";
       row.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="min-width:0;">${noBadge}<b style="vertical-align:middle;">${c.name}</b>${singleTag}${expTag}${lowTag}${sigTag} <span style="font-weight:400;font-size:12px;color:var(--muted);">${c.phone||""}</span></div>
           ${balHtml}
         </div>
-        <div style="font-size:11.5px;color:${lvDiff !== null && lvDiff >= 30 ? "#B45309" : "var(--muted)"};margin:3px 0 2px;font-weight:${lvDiff !== null && lvDiff >= 30 ? "700" : "400"};">${lvTxt}</div>
+        <div style="font-size:11.5px;color:${lvDiff !== null && lvDiff >= 30 ? "#8A6520" : "var(--muted)"};margin:3px 0 2px;font-weight:${lvDiff !== null && lvDiff >= 30 ? "700" : "400"};">${lvTxt}</div>
         <div style="font-size:12px;color:var(--muted);margin:0 0 8px;">${c.share?"공유: "+c.share+" · ":""}${c.chart||"차트 메모 없음"}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;" class="acts"></div>
       `;
@@ -2000,11 +2117,11 @@
       b4.onclick=()=>openCustModal(c);
       const b5=document.createElement("button"); b5.type="button"; b5.className="btn-sm"; b5.style.borderColor="var(--mint-bd)"; b5.style.color="var(--blue)"; b5.textContent="📝 차팅";
       b5.onclick=()=>openChartModal(c.id);
-      const b6=document.createElement("button"); b6.type="button"; b6.className="btn-sm"; b6.style.borderColor="#C59B5F"; b6.style.color="#162238"; b6.textContent="✍️ 약관";
+      const b6=document.createElement("button"); b6.type="button"; b6.className="btn-sm"; b6.style.borderColor="#B89658"; b6.style.color="#5B1924"; b6.textContent="✍️ 약관";
       b6.onclick=()=>openSignModal(c.id);
       const b7=document.createElement("button"); b7.type="button"; b7.className="btn-sm"; b7.textContent="🧴 제품";
       b7.onclick=()=>openProdModal(c.name);
-      const b8=document.createElement("button"); b8.type="button"; b8.className="btn-sm"; b8.style.borderColor="#C59B5F"; b8.style.color="#162238"; b8.style.fontWeight="700"; b8.textContent="📩 안내문자";
+      const b8=document.createElement("button"); b8.type="button"; b8.className="btn-sm"; b8.style.borderColor="#B89658"; b8.style.color="#5B1924"; b8.style.fontWeight="700"; b8.textContent="📩 안내문자";
       b8.onclick=()=>openMsgModal({ cust: c });
       acts.append(b8,b5,b6,b7,b1,b2,b3,b4);
       box.appendChild(row);
@@ -2250,27 +2367,27 @@
       if (kind === "care") {
         return `<div class="rev-detail-row">
           <div style="min-width:0;">
-            <div style="font-size:12.5px;font-weight:800;color:#162238;">${md}${tm} · ${revEsc(r.name)}</div>
+            <div style="font-size:12.5px;font-weight:800;color:#5B1924;">${md}${tm} · ${revEsc(r.name)}</div>
             <div class="rev-detail-sub">${revEsc(r.program)} · ${revEsc(r.pay)}</div>
           </div>
-          <div class="rev-detail-amts" style="font-size:13px;font-weight:800;color:#162238;white-space:nowrap;">${fmtWon(r.amt)}원</div>
+          <div class="rev-detail-amts" style="font-size:13px;font-weight:800;color:#5B1924;white-space:nowrap;">${fmtWon(r.amt)}원</div>
         </div>`;
       }
       return `<div class="rev-detail-row">
         <div style="min-width:0;">
-          <div style="font-size:12.5px;font-weight:800;color:#162238;">${md}${tm} · ${revEsc(r.name)}</div>
+          <div style="font-size:12.5px;font-weight:800;color:#5B1924;">${md}${tm} · ${revEsc(r.name)}</div>
           <div class="rev-detail-sub">${revEsc(r.kind)} · ${badge(r.payMethod)}</div>
         </div>
-        <div class="rev-detail-amts" style="font-size:13px;font-weight:800;color:#162238;white-space:nowrap;">${fmtWon(r.amt)}원</div>
+        <div class="rev-detail-amts" style="font-size:13px;font-weight:800;color:#5B1924;white-space:nowrap;">${fmtWon(r.amt)}원</div>
       </div>`;
     }).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:18px 0;text-align:center;">${salesYmLabel(ym)} 내역이 없습니다.</div>`;
     bodyEl.innerHTML = `
-      ${groupLines.length ? `<div style="font-size:11.5px;font-weight:700;color:#162238;background:#FAF7F2;border:1px solid var(--border);border-radius:9px;padding:7px 10px;margin-bottom:6px;line-height:1.55;">${groupLines.join("<br>")}</div>` : ""}
+      ${groupLines.length ? `<div style="font-size:11.5px;font-weight:700;color:#5B1924;background:#FAF6EF;border:1px solid var(--border);border-radius:9px;padding:7px 10px;margin-bottom:6px;line-height:1.55;">${groupLines.join("<br>")}</div>` : ""}
       <div>${rowsHtml}</div>
       ${kind === "care" && rows.some(r => !r.amt) ? `<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5;">* 0원으로 표시된 건은 이관된 예약 기록에 금액이 비어 있는 경우예요.</div>` : ""}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;background:#162238;border-radius:10px;color:#FAF7F2;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;background:#5B1924;border-radius:10px;color:#FAF6EF;">
         <span style="font-size:12px;font-weight:700;opacity:0.85;">총 ${rows.length}건 · 합계</span>
-        <b style="font-size:15px;color:#E7C391;">${fmtWon(total)}원</b>
+        <b style="font-size:15px;color:#E7CC9B;">${fmtWon(total)}원</b>
       </div>`;
     document.getElementById("salesDetailModal").classList.add("open");
   }
@@ -2363,37 +2480,37 @@
       .map(r => ({ name: r.name || "고객님", amt: Number(r.amt || 0), tag: "회원권 충전 · " + revNormPay(r.payMethod) }));
     const todayDoneCards = todayDoneLines.concat(todayExtraChargeLines);
     const todayNoShowLines = todayNoShowList.map(b =>
-      `<div style="font-size:12px;padding:2px 0;"><b style="color:#162238;">${revEsc(b.name || "고객님")}</b> <span style="color:var(--muted);">${revEsc(b.time || "")}${b.time ? " · " : ""}${revEsc(b.status || "")}</span></div>`
+      `<div style="font-size:12px;padding:2px 0;"><b style="color:#5B1924;">${revEsc(b.name || "고객님")}</b> <span style="color:var(--muted);">${revEsc(b.time || "")}${b.time ? " · " : ""}${revEsc(b.status || "")}</span></div>`
     ).join("");
     document.getElementById("salesClosingCard").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h2 style="margin:0;">오늘 하루 마감 정산 (${tdObj.getMonth()+1}/${tdObj.getDate()} ${DAYS_KR[tdObj.getDay()]})</h2>
-        <span style="font-size:12px;font-weight:700;color:#162238;background:#FAF7F2;border:1px solid #C59B5F;padding:2px 8px;border-radius:999px;">내일 예약 ${tmrCnt}건</span>
+        <span style="font-size:12px;font-weight:700;color:#5B1924;background:#FAF6EF;border:1px solid #B89658;padding:2px 8px;border-radius:999px;">내일 예약 ${tmrCnt}건</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px;">
-        <div style="background:#F7F5F0;border:1px solid #E5DFD6;border-radius:10px;padding:9px 6px;text-align:center;">
+        <div style="background:#FBF8F3;border:1px solid #E6DED3;border-radius:10px;padding:9px 6px;text-align:center;">
           <div style="font-size:11px;color:var(--muted);font-weight:700;">오늘 케어매출 <span style="font-weight:400;">· 시술 소진</span></div>
-          <div style="font-size:16px;font-weight:800;color:#162238;margin-top:2px;">${fmtWon(td.care)}원</div>
+          <div style="font-size:16px;font-weight:800;color:#5B1924;margin-top:2px;">${fmtWon(td.care)}원</div>
         </div>
-        <div style="background:#162238;border-radius:10px;padding:9px 6px;text-align:center;color:#FAF7F2;">
+        <div style="background:#1E2A47;border-radius:10px;padding:9px 6px;text-align:center;color:#FAF6EF;">
           <div style="font-size:11px;opacity:0.85;font-weight:700;">오늘 결제매출 <span style="font-weight:400;">· 실제 입금</span></div>
-          <div style="font-size:16px;font-weight:800;color:#E5C99B;margin-top:2px;">${fmtWon(td.pay)}원</div>
+          <div style="font-size:16px;font-weight:800;color:#E7CC9B;margin-top:2px;">${fmtWon(td.pay)}원</div>
           <div style="font-size:10px;opacity:0.82;margin-top:3px;line-height:1.5;"><span style="white-space:nowrap;">카드 ${fmtWon(tdCardAll)}</span> · <span style="white-space:nowrap;">계좌이체 ${fmtWon(tdTransferAll)}</span> · <span style="white-space:nowrap;">현금 ${fmtWon(tdCashAll)}</span></div>
         </div>
       </div>
-      <div style="background:#F7F5F0;border-radius:8px;padding:9px 10px;margin-bottom:6px;">
+      <div style="background:#FBF8F3;border-radius:8px;padding:9px 10px;margin-bottom:6px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="font-size:11px;font-weight:700;color:var(--muted);">완료</span>
-          <b style="font-size:14px;font-weight:800;color:#162238;">${todayDoneList.length}건</b>
+          <b style="font-size:14px;font-weight:800;color:#5B1924;">${todayDoneList.length}건</b>
         </div>
         ${todayDoneCards.length
-          ? todayDoneCards.map(l => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;padding:4px 0;border-top:1px dashed var(--border);margin-top:4px;"><span style="min-width:0;"><b style="color:#162238;">${revEsc(l.name)}</b> <span style="color:#162238;font-weight:700;">— ${fmtWon(l.amt)}원</span></span><span style="font-size:10.5px;color:#8A7E7B;white-space:nowrap;">${revEsc(l.tag)}</span></div>`).join("")
+          ? todayDoneCards.map(l => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;padding:4px 0;border-top:1px dashed var(--border);margin-top:4px;"><span style="min-width:0;"><b style="color:#5B1924;">${revEsc(l.name)}</b> <span style="color:#5B1924;font-weight:700;">— ${fmtWon(l.amt)}원</span></span><span style="font-size:10.5px;color:#8A8078;white-space:nowrap;">${revEsc(l.tag)}</span></div>`).join("")
           : `<div style="font-size:11.5px;color:var(--muted);padding-top:3px;">오늘 완료된 시술이 없습니다.</div>`}
       </div>
-      <div style="background:${todayNoShowList.length ? "#FEF2F2" : "#F7F5F0"};border:1px solid ${todayNoShowList.length ? "#F3C5CB" : "var(--border)"};border-radius:8px;padding:8px 10px;margin-bottom:9px;">
+      <div style="background:${todayNoShowList.length ? "#FBF0F0" : "#FBF8F3"};border:1px solid ${todayNoShowList.length ? "#EBC5C9" : "var(--border)"};border-radius:8px;padding:8px 10px;margin-bottom:9px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:11px;font-weight:700;color:${todayNoShowList.length ? "#B91C1C" : "var(--muted)"};">노쇼 / 취소</span>
-          <b style="font-size:14px;font-weight:800;color:${todayNoShowList.length ? "#C24155" : "#162238"};">${todayNoShowList.length}건</b>
+          <span style="font-size:11px;font-weight:700;color:${todayNoShowList.length ? "#9B2C36" : "var(--muted)"};">노쇼 / 취소</span>
+          <b style="font-size:14px;font-weight:800;color:${todayNoShowList.length ? "#A63A44" : "#5B1924"};">${todayNoShowList.length}건</b>
         </div>
         ${todayNoShowList.length ? `<div style="margin-top:4px;">${todayNoShowLines}</div>` : ""}
       </div>
@@ -2426,8 +2543,8 @@
       </div>`;
     document.getElementById("salesMonthlyChart").innerHTML = `
       <div class="rev-trend-legend">
-        <span><i style="background:#C59B5F;"></i>케어매출 (시술 소진)</span>
-        <span><i style="background:#162238;"></i>결제매출 (실제 입금)</span>
+        <span><i style="background:#B89658;"></i>케어매출 (시술 소진)</span>
+        <span><i style="background:#1E2A47;"></i>결제매출 (실제 입금)</span>
       </div>
       ${months6.map(x => `
         <div class="rev-trend-row${x.key === ym ? " cur" : ""}">
@@ -2461,7 +2578,7 @@
       phEl.innerHTML = allProds.length ? allProds.slice(0,15).map(p =>
         `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;gap:8px;">
           <span><b>${p.productName}</b> ×${p.qty||1} · ${p.custName||"비회원"} (${p.date} ${p.payMethod})</span>
-          <span style="display:flex;align-items:center;gap:6px;"><b>${fmtWon(p.price)}원</b><button type="button" class="btn-sm del-prod" data-pid="${p.id}" style="padding:1px 6px;color:#C24155;">삭제</button></span>
+          <span style="display:flex;align-items:center;gap:6px;"><b>${fmtWon(p.price)}원</b><button type="button" class="btn-sm del-prod" data-pid="${p.id}" style="padding:1px 6px;color:#A63A44;">삭제</button></span>
         </div>`
       ).join("") : `<div style="font-size:12.5px;color:var(--muted);">등록된 홈케어 제품 판매 내역이 없습니다.</div>`;
       phEl.querySelectorAll(".del-prod").forEach(btn => {
@@ -2633,7 +2750,7 @@
       (c.phone || "").replace(/-/g, "").includes(q.replace(/-/g, ""))
     ).sort((a, b) => Number(b.balance || 0) - Number(a.balance || 0)).slice(0, 12);
     if (!hits.length) {
-      resEl.innerHTML = `<div style="padding:8px 10px; font-size:12px; color:#8A7E7B;">일치하는 회원이 없습니다.</div>`;
+      resEl.innerHTML = `<div style="padding:8px 10px; font-size:12px; color:#8A8078;">일치하는 회원이 없습니다.</div>`;
       resEl.style.display = "block";
       return;
     }
@@ -2641,8 +2758,8 @@
     hits.forEach(c => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.style.cssText = "display:flex; width:100%; justify-content:space-between; align-items:center; padding:7px 10px; border:0; border-bottom:1px solid #F1EDE6; background:#fff; text-align:left; font-size:12.5px; cursor:pointer; color:#162238;";
-      btn.innerHTML = `<span><b>${c.name}</b>${c.custNo ? " <small style='color:#64748B;'>No." + c.custNo + "</small>" : ""}${c.phone ? " <small style='color:#8A7E7B;'>" + c.phone.slice(-4) + "</small>" : ""}</span><span style="font-weight:700; color:${Number(c.balance||0)>0 ? "#1E3254" : "#9CA3AF"};">${fmtWon(c.balance || 0)}원</span>`;
+      btn.style.cssText = "display:flex; width:100%; justify-content:space-between; align-items:center; padding:7px 10px; border:0; border-bottom:1px solid #F1EDE6; background:#fff; text-align:left; font-size:12.5px; cursor:pointer; color:#5B1924;";
+      btn.innerHTML = `<span><b>${c.name}</b>${c.custNo ? " <small style='color:#6D635B;'>No." + c.custNo + "</small>" : ""}${c.phone ? " <small style='color:#8A8078;'>" + c.phone.slice(-4) + "</small>" : ""}</span><span style="font-weight:700; color:${Number(c.balance||0)>0 ? "#1E2A47" : "#B0A79D"};">${fmtWon(c.balance || 0)}원</span>`;
       btn.onclick = () => {
         document.getElementById("bkShareOwnerId").value = c.id;
         document.getElementById("bkShareSearch").value = "";
@@ -2685,12 +2802,12 @@
       const payMode = document.getElementById("bkPay").value;
       const needAmt = payMode === "선결제 차감" ? Number(document.getElementById("bkPrice").value || 0) : (payMode === "선결제+카드" ? Number(document.getElementById("bkPrepaidPart").value || 0) : 0);
       if (needAmt > 0 && effBal < needAmt) {
-        balEl.style.background = "#FEE2E2";
-        balEl.style.color = "#B91C1C";
+        balEl.style.background = "#FAE9EA";
+        balEl.style.color = "#9B2C36";
         balTxt += ` · ⚠️ 잔액 부족 (${fmtWon(needAmt - effBal)}원 모자람)`;
       } else {
-        balEl.style.background = "#EDF2F8";
-        balEl.style.color = "#1E3254";
+        balEl.style.background = "#EEF1F7";
+        balEl.style.color = "#1E2A47";
       }
       const dispName = m ? `${m.custNo ? "[No." + m.custNo + "] " : ""}${m.name}님` : `${nm || "예약자"}님`;
       balEl.textContent = `${dispName} · ${balTxt}`;
@@ -3086,8 +3203,8 @@
     hits.forEach(c => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.style.cssText = "display:flex; width:100%; justify-content:space-between; padding:6px 8px; border:0; border-bottom:1px solid #F1EDE6; background:#fff; font-size:12px; cursor:pointer; color:#162238;";
-      btn.innerHTML = `<span><b>${c.name}</b></span><span style="color:#1E3254;">${fmtWon(c.balance||0)}원</span>`;
+      btn.style.cssText = "display:flex; width:100%; justify-content:space-between; padding:6px 8px; border:0; border-bottom:1px solid #F1EDE6; background:#fff; font-size:12px; cursor:pointer; color:#5B1924;";
+      btn.innerHTML = `<span><b>${c.name}</b></span><span style="color:#1E2A47;">${fmtWon(c.balance||0)}원</span>`;
       btn.onclick = () => {
         document.getElementById("cShare").value = `${c.name} 회원권 공유`;
         document.getElementById("cShareSearch").value = "";
@@ -3175,7 +3292,7 @@
     document.getElementById("histBody").innerHTML = list.length
       ? list.map(b => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);">
           <div style="font-size:12.5px;min-width:0;"><b>${b.time}~${bkEndStr(b)} · ${b.name}님</b><div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${b.serviceName || ""}</div></div>
-          <button type="button" class="btn-sm tmr-msg-btn" data-tmr-bk="${b.id}" style="flex-shrink:0;border-color:#C59B5F;color:#162238;font-weight:700;">📩 예약 전날</button>
+          <button type="button" class="btn-sm tmr-msg-btn" data-tmr-bk="${b.id}" style="flex-shrink:0;border-color:#B89658;color:#5B1924;font-weight:700;">📩 예약 전날</button>
         </div>`).join("")
       : `<div style="font-size:13px;color:var(--muted);padding:16px 0;">내일(${tmrDs}) 등록된 고객 예약이 없습니다.</div>`;
     document.querySelectorAll("#histBody .tmr-msg-btn").forEach(btn => {
@@ -3194,10 +3311,10 @@
     document.getElementById("chLogs").innerHTML = logs.length
       ? logs.map((lg, idx) => {
           const origIdx = (c.careLogs || []).length - 1 - idx;
-          return `<div style="background:#FAF7F2;border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:12px;">
+          return `<div style="background:#FAF6EF;border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--blue);margin-bottom:3px;">
             <span>${lg.date} · ${lg.program || "관리"} (${lg.pressure || "중간"})</span>
-            <button type="button" class="btn-sm ch-del-btn" data-delidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;color:#C24155;">삭제</button>
+            <button type="button" class="btn-sm ch-del-btn" data-delidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;color:#A63A44;">삭제</button>
           </div>
           ${lg.skin ? `<div><b>컨디션:</b> ${lg.skin}</div>` : ""}
           ${lg.aroma ? `<div><b>아로마:</b> ${lg.aroma}</div>` : ""}
@@ -3243,9 +3360,9 @@
   function renderAromaChips() {
     document.querySelectorAll("#aromaChips .aroma-chip").forEach(btn => {
       const on = selectedAromas.has(btn.dataset.aroma);
-      btn.style.background = on ? "#162238" : "";
-      btn.style.color = on ? "#E7C391" : "";
-      btn.style.borderColor = on ? "#162238" : "";
+      btn.style.background = on ? "#5B1924" : "";
+      btn.style.color = on ? "#E7CC9B" : "";
+      btn.style.borderColor = on ? "#5B1924" : "";
       btn.style.fontWeight = on ? "700" : "";
     });
   }
@@ -3338,7 +3455,7 @@
 
   // Agreement Signature Modal
   const TERMS_HTML = `
-    <div style="font-weight:800;color:#162238;margin-bottom:6px;">[얼굴빛 에스테틱 회원약관 및 이용안내]</div>
+    <div style="font-weight:800;color:#5B1924;margin-bottom:6px;">[얼굴빛 에스테틱 회원약관 및 이용안내]</div>
     <p style="margin:0 0 8px;">본 약관은 얼굴빛 에스테틱(이하 "본원")의 회원권, 프로그램 및 관련 서비스 이용에 관한 사항을 규정합니다. 고객은 회원권 구매, 결제, 예약 또는 서비스를 이용함으로써 본 약관의 내용을 충분히 설명받고 동의한 것으로 간주됩니다.</p>
     <b>제1조 고객 고지 의무 및 준수사항</b><br>
     1. 고객은 서비스 이용 전 현재 복용 중인 약물, 피부질환, 알레르기, 임신 여부, 켈로이드 체질 여부, 미용시술 및 수술 이력(성형수술, 보톡스, 필러, 레이저 시술 등), 최근 피부과 치료 이력을 사실대로 고지하여야 합니다.<br>
@@ -3387,7 +3504,7 @@
     <b>제8조 면책사항</b> · 천재지변·정전·통신장애 등 불가항력 사유는 책임을 부담하지 않으며, 미명시 사항은 소비자분쟁해결기준에 따릅니다.
   `;
   const PHOTO_HTML = `
-    <div style="font-weight:800;color:#162238;margin-bottom:6px;">[사진촬영 동의 및 관리 주의사항]</div>
+    <div style="font-weight:800;color:#5B1924;margin-bottom:6px;">[사진촬영 동의 및 관리 주의사항]</div>
     <b>■ 사진촬영 동의</b><br>
     본원은 관리 전후 피부 상태 확인, 상담 기록 및 관리 경과 확인을 위하여 사진 촬영을 진행할 수 있습니다.<br>
     ※ 촬영된 사진은 고객관리 및 상담기록 목적으로만 사용됩니다.<br>
@@ -3411,7 +3528,7 @@
 
   function resetSignCanvas() {
     signCtx.clearRect(0, 0, signCanvas.width, signCanvas.height);
-    signCtx.strokeStyle = "#162238";
+    signCtx.strokeStyle = "#5B1924";
     signCtx.lineWidth = 2.6;
     signCtx.lineCap = "round";
     signCtx.lineJoin = "round";
@@ -3451,7 +3568,7 @@
   function renderSavedSigns(c) {
     const list = (c.signatures || []).slice().reverse();
     document.getElementById("signSavedList").innerHTML = list.length
-      ? list.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FAF7F2;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;">
+      ? list.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FAF6EF;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;">
           <div style="font-size:11.5px;"><b>${s.docType}</b>${s.photoAgree ? " ("+s.photoAgree+")" : ""}<br><span style="color:var(--muted);">${s.date}</span></div>
           <img src="${s.sig}" style="height:38px;background:#fff;border:1px solid var(--border);border-radius:6px;" />
         </div>`).join("")
@@ -3558,7 +3675,7 @@
     const wWrap = document.getElementById("holWeeklyWrap");
     wWrap.innerHTML = DAYS_KR.map((lbl, idx) => {
       const on = cfg.weekly.includes(idx);
-      return `<button type="button" class="btn-sm hol-wday ${on ? "active" : ""}" data-dow="${idx}" style="${on?"background:#C24155;color:#fff;border-color:#C24155;":""}">${lbl}</button>`;
+      return `<button type="button" class="btn-sm hol-wday ${on ? "active" : ""}" data-dow="${idx}" style="${on?"background:#A63A44;color:#fff;border-color:#A63A44;":""}">${lbl}</button>`;
     }).join("");
     wWrap.querySelectorAll(".hol-wday").forEach(btn => {
       btn.onclick = () => {
@@ -3575,8 +3692,8 @@
     const entries = Object.entries(cfg.dates || {}).sort((a,b) => a[0].localeCompare(b[0]));
     dList.innerHTML = entries.length ? entries.map(([ds, memo]) =>
       `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
-        <span><b style="color:#C24155;">${ds}</b> · ${memo}</span>
-        <button type="button" class="btn-sm del-hol" data-ds="${ds}" style="padding:2px 7px;color:#C24155;">삭제</button>
+        <span><b style="color:#A63A44;">${ds}</b> · ${memo}</span>
+        <button type="button" class="btn-sm del-hol" data-ds="${ds}" style="padding:2px 7px;color:#A63A44;">삭제</button>
       </div>`
     ).join("") : `<div style="font-size:12px;color:var(--muted);padding:8px 0;">추가된 지정 휴무일이 없습니다.</div>`;
     dList.querySelectorAll(".del-hol").forEach(btn => {
