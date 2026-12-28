@@ -464,11 +464,21 @@
   .btn-green { background: var(--navy); color: #fff; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 
   input, select, textarea {
-    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    width: 100%; max-width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 10px;
     padding: 9px 11px; font-size: 13.5px; font-family: inherit; margin-bottom: 9px;
     background: #FBF9F5; color: var(--ink);
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); background: #FFFFFF; }
+  /* [v9] 날짜·시간 입력칸 — iOS Safari/WebKit 기본 최소폭·가운데 정렬 넘침 방지 */
+  input[type="date"], input[type="time"] {
+    display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    -webkit-appearance: none; appearance: none;
+    text-align: left; line-height: 1.3; min-height: 38px;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value { text-align: left; min-height: 1.3em; margin: 0; }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="time"]::-webkit-datetime-edit { padding: 0; }
 
   /* Modal */
   .modal-bg {
@@ -502,7 +512,8 @@
   .modal-acts { display: flex; gap: 6px; }
   .modal-acts .btn-pri { flex: 1; }
   .btn-pri { background: var(--burgundy); color: #FFFFFF; border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .row2 > * { min-width: 0; max-width: 100%; }
   .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; display: block; }
 
   /* Design Upgrade: Next Booking Banner, Gold Now-Line, Salon Day Timeline */
