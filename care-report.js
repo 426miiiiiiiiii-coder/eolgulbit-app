@@ -1,10 +1,13 @@
 /* ────────────────────────────────────────────────────────────
-   케어 리포트 v2 (2026-12-30) — 차팅 연동 · 사진 없는 피부/바디 리포트
+   케어 리포트 v3 (2026-12-30) — 차팅 연동 · 사진 없는 피부/바디 리포트
    · 순수 클라이언트 <canvas> 1240×1754 (A4 비율) 렌더 → PNG 저장 / 공유
-   · v2 업그레이드
-       ① 도트 게이지 혼동 제거 — 항목별 polarity(good·warn) 기준 `좋음 · 보통 · 집중` 배지
-       ② 지난 회차 대비 변화 1줄 자동 요약 (같은 고객 · 같은 종류의 직전 기록 기준)
-       ③ 폰에서 확대 없이 읽히는 큰 글씨 레이아웃 (제목·항목명·주의사항·추천일·원장 한마디)
+   · v3 업그레이드
+       ① 라벨·배지 100% 일치 (유분 과다, 순환감 polarity good) · 한자 혼입 0 · litt.ly/eolgulbit.com
+       ② 헤더 `N회차 리포트` 배지 + 지난 회차 대비 → 1회차 대비 누적 변화(쉬운 한국어 토큰)
+       ③ A-ONE Smart 8항목 1:1 짝 배치(수분↔유분 · 피부톤↔색소침착 · 탄력↔주름 · 모공↔피부온도)
+       ④ 바디 02 `관리 방식 · 도구` · 03 `피할 것 / 챙길 것` 분리
+       ⑤ 04 `핵심 홈케어 가이드` 3줄(큰 글씨) + 다음 추천 관리일 · QR 카드
+       ⑥ 원장 한마디 자동 문구 — 집중 항목 최대 2개 함께 언급
    · 디자인: 버건디 #5B1924 · 네이비 #1E2A47 · 골드 #B89658 · 세이지 #3D5A50
    ──────────────────────────────────────────────────────────── */
 (function () {
@@ -48,16 +51,18 @@
       s1Title: '오늘의 피부 상태 체크', s1En: 'SKIN CONDITION',
       s1Sub: '봄텍 A-ONE Smart 8항목 기준',
       per: 2, tile: 'sk',
-      /* 봄텍 A-ONE Smart 공식 8항목으로 통일 (2026-12-30 확정) */
+      /* 봄텍 A-ONE Smart 공식 8항목 — 연관 지표 1:1 짝 배치
+         (수분↔유분 · 피부톤↔색소침착 · 탄력↔주름 · 모공↔피부온도)
+         ord = A-ONE 공식 순번(동률 정렬 기준), 배열 순서 = 2열×4행 표시 순서 */
       items: [
-        { id: 'moist', name: '수분', icon: 'm1_dry', tint: 'navy', polarity: 'good', base: 2, states: ['매우 건조', '건조', '보통', '촉촉', '충분'] },
-        { id: 'firm', name: '탄력', icon: 'lift', tint: 'rose', polarity: 'good', base: 3, states: ['매우 처짐', '처짐', '보통', '탄탄', '매우 탄탄'] },
-        { id: 'tone', name: '피부톤', icon: 'm_tone', tint: 'gold', polarity: 'good', base: 3, states: ['어두움', '다소 어두움', '보통', '맑음', '매우 맑음'] },
-        { id: 'pore', name: '모공', icon: 'm_pore', tint: 'navy', polarity: 'warn', base: 3, states: ['매우 작음', '작음', '보통', '넓음', '매우 넓음'] },
-        { id: 'oil', name: '유분', icon: 'm_oil', tint: 'gold', polarity: 'warn', base: 3, states: ['매우 적음', '적음', '보통', '약간', '많음'] },
-        { id: 'wrinkle', name: '주름', icon: 'm_wrinkle', tint: 'rose', polarity: 'warn', base: 2, states: ['없음', '옅음', '보통', '뚜렷', '깊음'] },
-        { id: 'pigment', name: '색소침착', icon: 'm_pigment', tint: 'gold', polarity: 'warn', base: 2, states: ['없음', '옅음', '보통', '뚜렷', '짙음'] },
-        { id: 'temp', name: '피부온도', icon: 'm_temp', tint: 'rose', polarity: 'warn', base: 3, states: ['낮음', '약간 낮음', '보통', '약간 높음', '높음'] }
+        { id: 'moist', name: '수분', icon: 'm1_dry', tint: 'navy', polarity: 'good', base: 2, ord: 1, states: ['매우 건조', '건조', '보통', '촉촉', '충분'] },
+        { id: 'oil', name: '유분', icon: 'm_oil', tint: 'gold', polarity: 'warn', base: 3, ord: 5, states: ['적음', '적정', '보통', '과다', '심함'] },
+        { id: 'tone', name: '피부톤', icon: 'm_tone', tint: 'gold', polarity: 'good', base: 3, ord: 3, states: ['어두움', '다소 어두움', '보통', '맑음', '매우 맑음'] },
+        { id: 'pigment', name: '색소침착', icon: 'm_pigment', tint: 'gold', polarity: 'warn', base: 2, ord: 7, states: ['없음', '옅음', '보통', '뚜렷', '짙음'] },
+        { id: 'firm', name: '탄력', icon: 'lift', tint: 'rose', polarity: 'good', base: 3, ord: 2, states: ['매우 처짐', '처짐', '보통', '탄탄', '매우 탄탄'] },
+        { id: 'wrinkle', name: '주름', icon: 'm_wrinkle', tint: 'rose', polarity: 'warn', base: 2, ord: 6, states: ['없음', '옅음', '보통', '뚜렷', '깊음'] },
+        { id: 'pore', name: '모공', icon: 'm_pore', tint: 'navy', polarity: 'warn', base: 3, ord: 4, states: ['매우 작음', '작음', '보통', '넓음', '매우 넓음'] },
+        { id: 'temp', name: '피부온도', icon: 'm_temp', tint: 'rose', polarity: 'warn', base: 3, ord: 8, states: ['낮음', '약간 낮음', '보통', '약간 높음', '높음'] }
       ],
       s2Title: '오늘의 맞춤 레시피', s2En: "TODAY'S RECIPE",
       s3Title: '관리 후 48시간 피해야 할 것',
@@ -66,9 +71,9 @@
         { t: '뜨거운 사우나 · 찜질' }, { t: '과음 · 짠 야식' },
         { t: '격한 운동 · 많은 땀' }, { t: '각질제거제 · 자극성 기능성 화장품' }
       ],
-      s4Title: '7일 홈케어 체크표', s4En: '7-DAY HOME CARE',
-      s4Sub: '하루 하나씩 체크해 보시고, 다음 방문 때 함께 확인해요.',
-      s4Rows: ['미온수 클렌징', '충분한 보습', '자외선 차단', '물 마시기 1.5L']
+      s4Title: '핵심 홈케어 가이드', s4En: 'HOME CARE',
+      s4Sub: '오늘 확인한 피부 포인트를 집에서 가볍게 이어가세요.',
+      s4Rows: ['미온수 · 약산성 클렌징', '충분한 보습 · 장벽 크림', '자외선 차단 · 물 1.5L']
     },
     body: {
       ebType: '체형빛 케어',
@@ -77,23 +82,24 @@
       s1Title: '오늘의 바디 컨디션 체크', s1En: 'BODY CONDITION',
       per: 2, tile: 'bd',
       items: [
-        { id: 'neck', name: '목·어깨 긴장', icon: 'm4_neck', tint: 'rose', polarity: 'warn', base: 3, states: ['없음', '약간', '보통', '뻐근', '심함'] },
-        { id: 'back', name: '등·견갑', icon: 'back', tint: 'navy', polarity: 'warn', base: 3, states: ['없음', '약간', '결림', '뻐근', '심함'] },
-        { id: 'trap', name: '승모근', icon: 'trap', tint: 'rose', polarity: 'warn', base: 3, states: ['없음', '약간', '보통', '뭉침', '심함'] },
-        { id: 'leg', name: '하체 부종', icon: 'legs', tint: 'navy', polarity: 'warn', base: 2, states: ['없음', '약간', '붓기', '부종', '심함'] },
-        { id: 'fatigue', name: '피로도', icon: 'l_energy', tint: 'gold', polarity: 'warn', base: 3, states: ['낮음', '약간', '보통', '높음', '매우 높음'] },
-        { id: 'circ', name: '순환감', icon: 'l3_circulation', tint: 'gold', polarity: 'warn', base: 2, states: ['원활', '느림', '약간 정체', '정체', '매우 정체'] }
+        { id: 'neck', name: '목·어깨 긴장', icon: 'm4_neck', tint: 'rose', polarity: 'warn', base: 3, states: ['없음', '약간 뻐근', '보통', '뻐근', '심함'] },
+        { id: 'back', name: '등·견갑', icon: 'back', tint: 'navy', polarity: 'warn', base: 3, states: ['없음', '약간 결림', '보통', '결림', '심함'] },
+        { id: 'trap', name: '승모근', icon: 'trap', tint: 'rose', polarity: 'warn', base: 3, states: ['없음', '약간 뭉침', '보통', '뭉침', '심함'] },
+        { id: 'leg', name: '하체 부종', icon: 'legs', tint: 'navy', polarity: 'warn', base: 2, states: ['없음', '약간 붓기', '보통', '붓기', '심함'] },
+        { id: 'fatigue', name: '피로도', icon: 'l_energy', tint: 'gold', polarity: 'warn', base: 3, states: ['없음', '약간 피로', '보통', '피로', '매우 피로'] },
+        /* 순환감은 점수가 높을수록 좋은 항목 (polarity: good) — 1~2점 집중 / 3점 보통 / 4~5점 좋음 */
+        { id: 'circ', name: '순환감', icon: 'l3_circulation', tint: 'gold', polarity: 'good', base: 2, states: ['매우 느림', '느림', '보통', '원활', '아주 좋음'] }
       ],
       s2Title: '오늘의 수기관리 & 아로마 레시피', s2En: 'RECIPE',
       s3Title: '관리 후 48시간 주의사항',
       s3Note: '뻐근함이 1~2일 이어질 수 있어요. 물을 자주 마시고,\n불편함이 크면 바로 알려 주세요.',
-      s3Items: [
-        { t: '미온수 충분히 마시기', ok: true }, { t: '과음 · 찬 음료 자제' },
-        { t: '무리한 운동은 하루 쉬기' }, { t: '충분한 수면 취하기', ok: true }
+      s3Groups: [
+        { label: '피할 것', tone: 'avoid', items: ['과음 · 찬 음료 자제', '무리한 운동은 하루 쉬기'] },
+        { label: '챙길 것', tone: 'keep', items: ['미온수 충분히 마시기', '충분한 수면 취하기'] }
       ],
-      s4Title: '7일 컨디션 · 생활습관 체크표', s4En: '7-DAY ROUTINE',
-      s4Sub: '하루 하나씩 체크해 보시고, 다음 방문 때 함께 확인해요.',
-      s4Rows: ['따뜻한 물 1L+ 마시기', '어깨·목 5분 스트레칭', '다리 올리기', '일찍 눕기']
+      s4Title: '핵심 홈케어 가이드', s4En: 'HOME CARE',
+      s4Sub: '오늘 확인한 바디 포인트를 집에서 가볍게 이어가세요.',
+      s4Rows: ['따뜻한 물 1L 이상 마시기', '어깨 · 목 5분 스트레칭', '다리 올리기 · 일찍 눕기']
     }
   };
 
@@ -186,13 +192,16 @@
       const improved = it.polarity === 'good' ? delta > 0 : delta < 0;
       out.push({
         id: it.id, name: it.name, from: p, to: c, delta,
-        arrow: delta > 0 ? '↑' : '↓', improved, mag: Math.abs(delta), idx
+        arrow: delta > 0 ? '↑' : '↓', improved, mag: Math.abs(delta), idx,
+        /* 화살표 대신 쉬운 한국어 — 개선: good=좋아짐 / warn=완화 · 관리 필요=관리 필요 */
+        word: improved ? (it.polarity === 'good' ? '좋아짐' : '완화') : '관리 필요'
       });
     });
+    const ordOf = i => { const it = K.items[i]; return it && it.ord != null ? it.ord : i; };
     out.sort((a, b) => {
       if (a.improved !== b.improved) return a.improved ? -1 : 1;
       if (b.mag !== a.mag) return b.mag - a.mag;
-      return a.idx - b.idx;
+      return ordOf(a.idx) - ordOf(b.idx);
     });
     return { date: prev.date || '', items: out.slice(0, 3), changed: out.length };
   }
@@ -218,7 +227,8 @@
     } else {
       if (/승모근/.test(tags)) { set('trap', Math.max(lv.trap, 4)); plus('neck', 1); }
       if (/부기/.test(tags)) set('leg', Math.max(lv.leg, 4));
-      if (/림프/.test(tags)) { set('circ', Math.max(lv.circ, 4)); plus('leg', 1); }
+      /* 순환감은 polarity good — 림프정체 태그는 점수를 낮춰 '느림(집중)'으로 */
+      if (/림프/.test(tags)) { set('circ', Math.min(lv.circ, 2)); plus('leg', 1); }
       if (/트러블|예민/.test(tags)) plus('fatigue', 1);
     }
     return lv;
@@ -257,7 +267,7 @@
     }
     return [
       { k: '오늘의 아로마', v: aroma || '로즈마리 · 일랑일랑 (순환 블렌딩)' },
-      { k: '집중 관리 부위', v: parts.join(' · ') },
+      { k: '관리 방식 · 도구', v: parts.join(' · ') },
       { k: '압 강도', seg: ['약', '중', '강'], segOn: src.pressure || '중' },
       { k: '온열 · 마무리 메모', v: noteLine || '온열 아이백 후 따뜻한 수건으로 마무리' }
     ];
@@ -265,16 +275,21 @@
 
   function defaultDirectorNote(kind, levels) {
     const K = KINDS[kind];
-    let top = K.items[0], topScore = -1;
-    K.items.forEach(it => {
+    const lv = {};
+    const scored = K.items.map((it, idx) => {
       const l = clampLv((levels || {})[it.id] || it.base);
-      const sc = it.polarity === 'good' ? (6 - l) : l;
-      if (sc > topScore) { topScore = sc; top = it; }
+      lv[it.id] = l;
+      return { it, sc: it.polarity === 'good' ? (6 - l) : l, ord: it.ord != null ? it.ord : idx + 1 };
     });
+    // 집중 배지 항목이 2개 이상이면 상위 최대 2개를 함께 언급 (1개면 1개만)
+    const byScore = (a, b) => b.sc - a.sc || a.ord - b.ord;
+    const focus = scored.filter(s => badgeOf(s.it, lv[s.it.id]).key === 'focus').sort(byScore);
+    const picks = (focus.length ? focus.slice(0, 2) : scored.slice().sort(byScore).slice(0, 1)).map(s => s.it.name);
+    const names = picks.join('·');
     if (kind === 'skin') {
-      return '오늘은 ' + top.name + ' 항목이 가장 두드러졌어요. 이번 주는 각질 제거를 쉬고 보습을 충분히 올려 주세요. 다음 방문 때 한 번 더 함께 살펴볼게요.';
+      return '오늘은 ' + names + ' 항목이 가장 두드러졌어요. 이번 주는 각질 제거를 쉬고 보습을 충분히 올려 주세요. 다음 방문 때 한 번 더 함께 살펴볼게요.';
     }
-    return '오늘은 ' + top.name + ' 항목이 가장 두드러졌어요. 이번 주는 따뜻한 물을 자주 마시고 자기 전 스트레칭 5분만 해 주세요. 다음 방문 때 한 번 더 부드럽게 풀어 드릴게요.';
+    return '오늘은 ' + names + ' 항목이 가장 두드러졌어요. 이번 주는 따뜻한 물을 자주 마시고 자기 전 스트레칭 5분만 해 주세요. 다음 방문 때 한 번 더 부드럽게 풀어 드릴게요.';
   }
 
   /* ── 캔버스 드로잉 헬퍼 ──────────────────────────────── */
@@ -495,9 +510,12 @@
     rel.headerH = rel.infoBottom + rel.infoPadBottom;
     const hdrBottom = hdrTop + rel.headerH;
 
-    /* ═══════════ B. 지난 회차 대비 바 ═══════════ */
+    /* ═══════════ B. 회차 비교 요약 바 (지난 회차 대비 + 1회차 대비 누적) ═══════════ */
     const cmp = m.prev ? buildCompare(kind, levels, m.prev) : null;
-    const cmpGapT = X(2.6), cmpH = X(9.2);
+    const hasCum = !!(m.first && m.prev && m.first.date && String(m.first.date) !== String(m.prev.date));
+    const cmpCum = hasCum ? buildCompare(kind, levels, m.first) : null;
+    const cmpRows = cmp ? (hasCum ? 2 : 1) : 1;
+    const cmpGapT = X(2.6), cmpH = cmpRows === 2 ? X(14.4) : X(9.2);
     const cmpTop = hdrBottom + cmpGapT;
     const afterCmp = cmpTop + cmpH;
 
@@ -530,25 +548,38 @@
     recipe.forEach((row, i) => { kvsH += kvRowH(row) - (i === recipe.length - 1 ? bw : 0); });
     const c2H = padTop23 + SEC_HEAD_H + kvsH + padBot23;
 
-    // 03 주의사항 — 11.6pt 우선, 한 줄에 안 들어가면 10.6pt까지 줄여 1줄, 그래도 안 되면 2줄
+    // 03 주의사항 — 11.0pt 우선, 한 줄에 안 들어가면 10.2pt까지 줄여 1줄, 그래도 안 되면 2줄
     const avIconD = X(4.2), avGap = X(2.0);
     const avTextW = c3CW - avIconD - avGap;
-    const avLineH = F(11.4) * 1.36;
-    const avPadY = X(1.0);
+    const avLineH = F(10.9) * 1.32;
+    const avPadY = X(0.75);
     function avLayout(txt) {
-      const tryPts = [11.4, 10.6];
+      const tryPts = [10.9, 10.2];
       for (const pt of tryPts) {
         ctx.font = '600 ' + F(pt).toFixed(2) + 'px ' + FONT_SANS;
         if (ctx.measureText(txt).width <= avTextW) return { pt: pt, lines: [txt] };
       }
-      ctx.font = '600 ' + F(11.4).toFixed(2) + 'px ' + FONT_SANS;
-      return { pt: 11.4, lines: wrapLines(ctx, txt, avTextW, 2) };
+      ctx.font = '600 ' + F(10.9).toFixed(2) + 'px ' + FONT_SANS;
+      return { pt: 10.9, lines: wrapLines(ctx, txt, avTextW, 2) };
     }
-    const avRows = K.s3Items.map(it => {
-      const lay = avLayout(it.t);
-      return { it, pt: lay.pt, lines: lay.lines, h: avPadY * 2 + Math.max(1, lay.lines.length) * avLineH + bw };
-    });
-    let avH = 0; avRows.forEach((r, i) => { avH += r.h - (i === avRows.length - 1 ? bw : 0); });
+    const avGrpH = X(5.3);
+    const avParts = [];
+    if (K.s3Groups) {
+      // 바디: `피할 것` / `챙길 것` 소구분
+      K.s3Groups.forEach(g => {
+        avParts.push({ type: 'group', label: g.label, tone: g.tone, h: avGrpH });
+        g.items.forEach(txt => {
+          const lay = avLayout(txt);
+          avParts.push({ type: 'item', t: txt, ok: g.tone === 'keep', pt: lay.pt, lines: lay.lines, h: avPadY * 2 + Math.max(1, lay.lines.length) * avLineH });
+        });
+      });
+    } else {
+      K.s3Items.forEach(it => {
+        const lay = avLayout(it.t);
+        avParts.push({ type: 'item', it: it, t: it.t, ok: !!it.ok, pt: lay.pt, lines: lay.lines, h: avPadY * 2 + Math.max(1, lay.lines.length) * avLineH });
+      });
+    }
+    let avH = 0; avParts.forEach(r => { avH += r.h; });
     const notePad = X(1.6), noteLineH = F(8.4) * 1.45;
     ctx.font = '400 ' + F(8.4).toFixed(2) + 'px ' + FONT_SANS;
     const avNoteLines = [];
@@ -557,24 +588,22 @@
       ls.forEach(x => avNoteLines.push(x));
     });
     const avNoteH = 2 * bw + 2 * notePad + Math.max(1, avNoteLines.length) * noteLineH;
-    const c3H = padTop23 + SEC_HEAD_H + avH + X(1.6) + avNoteH + padBot23;
+    const c3H = padTop23 + SEC_HEAD_H + avH + X(1.2) + avNoteH + padBot23;
     const row23H = Math.max(c2H, c3H);
 
-    /* ═══════════ E. 04 7일 체크표 + QR 카드 치수 ═══════════ */
+    /* ═══════════ E. 04 핵심 홈케어 가이드 + QR 카드 치수 ═══════════ */
     const padT4 = X(3.8), padB4 = X(3.8), padL4 = X(6.0), padR4 = X(4.6);
     const qrcW = X(68);
-    const tableW = cardW - padL4 - padR4 - qrcW - X(3.2);
-    const s4CX = cardX + padL4, s4CW = tableW;
-    const d1H = F(8.6), d2H = F(6.9), dayGap = X(0.5);
-    const thH = d1H + dayGap + d2H + X(1.2);
-    const row4H = X(7.15);
-    const tableH = thH + bw + row4H * K.s4Rows.length - X(0.25);
+    const guideW = cardW - padL4 - padR4 - qrcW - X(3.6);
+    const s4CX = cardX + padL4, s4CW = guideW;
+    const row4H = X(9.3);
+    const guideH = row4H * K.s4Rows.length;
     // QR 카드 (가로형: 왼쪽 QR · 오른쪽 다음 추천일)
     const qPad = X(2.8), qrSize = X(19.4), qGap = X(2.3);
-    const qlH = F(7.6), qdH = F(15.6), qsH = F(8.4), quH = F(7.6), qcH = F(7.8);
+    const qlH = F(7.6), qdH = F(15.6), qsH = F(8.4), quH = F(8.6), qcH = F(7.8);
     const qTextStackH = qlH + X(0.7) + qdH + X(0.5) + qsH + X(0.7) + quH + X(0.3) + qcH;
     const qrcH = 2 * qPad + Math.max(qrSize, qTextStackH);
-    const s4BodyH = Math.max(tableH, qrcH);
+    const s4BodyH = Math.max(guideH, qrcH);
     const s4H = padT4 + SEC_HEAD_H + s4BodyH + padB4;
 
     /* ═══════════ F. 원장 한마디 치수 ═══════════ */
@@ -613,10 +642,17 @@
 
     /* ═══════════ G. 세로 배치 (남는 여백은 간격으로 고르게) ═══════════ */
     const gapBase = [X(3.0), X(3.0), X(3.0), X(2.8)];
-    const fixedBottom = afterCmp + s1H + row23H + s4H + noteH + gapBase.reduce((a, b) => a + b, 0);
-    const slack = FOOTER_LIMIT - fixedBottom;
-    const extra = Math.max(0, Math.min(X(3.6), (slack - X(1.2)) / 4));
-    const g1 = gapBase[0] + extra, g2 = gapBase[1] + extra, g3 = gapBase[2] + extra, g4 = gapBase[3] + extra;
+    let fixedBottom = afterCmp + s1H + row23H + s4H + noteH + gapBase.reduce((a, b) => a + b, 0);
+    let slack = FOOTER_LIMIT - fixedBottom;
+    let extra = Math.max(0, Math.min(X(3.6), (slack - X(1.2)) / 4));
+    let g1 = gapBase[0] + extra, g2 = gapBase[1] + extra, g3 = gapBase[2] + extra, g4 = gapBase[3] + extra;
+    if (slack < 0) {
+      // 넘침 방지 안전장치 — 간격을 먼저 고르게 줄인다 (4곳 최대 1.2mm)
+      const cut = Math.min(X(1.2), (-slack) / 4 + X(0.1));
+      g1 = gapBase[0] - cut; g2 = gapBase[1] - cut; g3 = gapBase[2] - cut; g4 = gapBase[3] - cut;
+      extra = 0;
+      slack = FOOTER_LIMIT - (afterCmp + s1H + row23H + s4H + noteH + g1 + g2 + g3 + g4);
+    }
     const s1Top = afterCmp + g1;
     const row23Top = s1Top + s1H + g2;
     const s4Top = row23Top + row23H + g3;
@@ -661,6 +697,19 @@
 
     // 타이틀 · 부제
     text(ctx, K.title, PADX, hdrTop + rel.titleTop + rel.titleH / 2, { fam: FONT_SERIF, w: 600, pt: 29, color: '#FDF8EE' });
+    // 회차 배지 (예: 5회차 리포트) — 타이틀 줄 오른쪽
+    if (m.sessionLabel) {
+      const sessTxt = String(m.sessionLabel);
+      const sPt = 10.2, sPadX = X(4.2), sH = X(8.2);
+      ctx.font = '700 ' + F(sPt).toFixed(2) + 'px ' + FONT_SANS;
+      const sTW = ctx.measureText(sessTxt).width;
+      const sW = sTW + sPadX * 2;
+      const sX = W - PADX - sW, sY = hdrTop + rel.titleTop + (rel.titleH - sH) / 2;
+      rr(ctx, sX, sY, sW, sH, sH / 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(217,190,144,0.78)'; ctx.lineWidth = X(0.3); ctx.stroke();
+      text(ctx, sessTxt, sX + sW / 2, sY + sH / 2 + X(0.04), { w: 700, pt: sPt, color: '#F5E4C1', align: 'center' });
+    }
     text(ctx, K.subtitle, PADX, hdrTop + rel.subTop + rel.subH / 2, { w: 400, pt: 8.8, color: 'rgba(247,239,224,0.80)' });
 
     // 정보 3칸
@@ -688,34 +737,48 @@
     g.addColorStop(0, '#8F7038'); g.addColorStop(0.30, '#E2C892'); g.addColorStop(0.70, '#B89658'); g.addColorStop(1, '#8F7038');
     ctx.fillStyle = g; ctx.fillRect(0, hdrBottom, W, X(0.4));
 
-    /* ═══════════ 그리기: 지난 회차 대비 바 ═══════════ */
+    /* ═══════════ 그리기: 회차 비교 요약 바 (지난 회차 대비 · 1회차 대비 누적) ═══════════ */
     drawCard(cardX, cmpTop, cardW, cmpH, C.white, C.tileBorder, 3);
-    const cmpCy = cmpTop + cmpH / 2;
-    let bx = cardX + bw + X(4.0);
-    const cmpPadR = cardX + cardW - bw - X(4.0);
-    if (cmp) {
-      bx += text(ctx, '지난 회차 대비', bx, cmpCy, { w: 600, pt: 9.4, color: C.burg, ls: 0.02 }) + X(1.2);
-      if (cmp.date) bx += text(ctx, '(' + fmtShortDate(cmp.date, m.date) + ')', bx, cmpCy, { w: 500, pt: 9.2, color: C.muted }) + X(2.8);
+    function drawCmpRow(cy, label, labelCol, dateTxt, cmpObj, emptyMsg, emptyCol, emptyW) {
+      const padR = cardX + cardW - bw - X(4.2);
+      let cx = cardX + bw + X(4.0);
+      cx += text(ctx, label, cx, cy, { w: 600, pt: 9.4, color: labelCol, ls: 0.02 }) + X(1.4);
+      if (dateTxt) cx += text(ctx, '(' + dateTxt + ')', cx, cy, { w: 500, pt: 9.0, color: C.muted }) + X(2.6);
+      else cx += X(1.0);
       // 골드 세로선
       ctx.strokeStyle = '#D8C7A6'; ctx.lineWidth = X(0.28);
-      ctx.beginPath(); ctx.moveTo(bx, cmpCy - X(2.2)); ctx.lineTo(bx, cmpCy + X(2.2)); ctx.stroke();
-      bx += X(3.0);
-      if (!cmp.items.length) {
-        text(ctx, '큰 변화 없이 안정적으로 유지됐어요', bx, cmpCy, { w: 600, pt: 10.6, color: C.navy });
-      } else {
-        cmp.items.forEach((t, i) => {
-          const col = t.improved ? C.sage : '#8A7D70';
-          if (i > 0) bx += text(ctx, '·', bx, cmpCy, { w: 600, pt: 10.6, color: '#C9B38B' }) + X(2.2);
-          const nmW = text(ctx, t.name, bx, cmpCy, { w: 600, pt: 10.9, color: col }) + X(0.8);
-          if (bx + nmW <= cmpPadR) { bx += nmW; bx += text(ctx, t.arrow, bx, cmpCy - X(0.1), { w: 600, pt: 11.6, color: col }) + X(2.2); }
-        });
+      ctx.beginPath(); ctx.moveTo(cx, cy - X(1.7)); ctx.lineTo(cx, cy + X(1.7)); ctx.stroke();
+      cx += X(3.0);
+      if (!cmpObj || !cmpObj.items.length) {
+        fitText(ctx, emptyMsg, cx, cy, padR - cx, { w: emptyW || 600, pt: 10.4, color: emptyCol || C.navy, minPt: 8.6 });
+        return;
       }
+      let done = false;
+      cmpObj.items.forEach((t, i) => {
+        if (done) return;
+        const col = t.improved ? C.sage : C.warmGray;
+        const str = t.name + ' ' + t.word;
+        const dotW = i > 0 ? X(3.7) + text(ctx, '·', 0, 0, { w: 600, pt: 10.6, measureOnly: true }) : 0;
+        const tw = text(ctx, str, 0, 0, { w: 600, pt: 10.6, measureOnly: true });
+        if (cx + dotW + tw > padR) {
+          if (i === 0) fitText(ctx, str, cx, cy, padR - cx, { w: 600, pt: 10.6, color: col, minPt: 8.4 });
+          done = true;
+          return;
+        }
+        if (i > 0) cx += text(ctx, '·', cx, cy, { w: 600, pt: 10.6, color: '#C9B38B' }) + X(2.6);
+        cx += text(ctx, str, cx, cy, { w: 600, pt: 10.6, color: col }) + X(1.1);
+      });
+    }
+    if (cmpRows === 2) {
+      drawCmpRow(cmpTop + X(3.85), '지난 회차 대비', C.burg, fmtShortDate(m.prev.date, m.date), cmp, '큰 변화 없이 안정적으로 유지됐어요', C.navy, 600);
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#EDE3D2'; ctx.lineWidth = bw;
+      ctx.beginPath(); ctx.moveTo(cardX + bw + X(4.0), cmpTop + X(7.2)); ctx.lineTo(cardX + cardW - bw - X(4.0), cmpTop + X(7.2)); ctx.stroke();
+      ctx.restore();
+      drawCmpRow(cmpTop + X(10.55), '1회차 대비 누적', C.sage, (cmpCum && cmpCum.date) ? fmtShortDate(cmpCum.date, m.date) : '', cmpCum, '1회차와 비슷하게 안정적으로 유지되고 있어요', C.sage, 600);
+    } else if (cmp) {
+      drawCmpRow(cmpTop + cmpH / 2, '지난 회차 대비', C.burg, fmtShortDate(m.prev.date, m.date), cmp, '큰 변화 없이 안정적으로 유지됐어요', C.navy, 600);
     } else {
-      bx += text(ctx, '첫 기록', bx, cmpCy, { w: 600, pt: 9.4, color: C.sage, ls: 0.02 }) + X(2.6);
-      ctx.strokeStyle = '#D8C7A6'; ctx.lineWidth = X(0.28);
-      ctx.beginPath(); ctx.moveTo(bx, cmpCy - X(2.2)); ctx.lineTo(bx, cmpCy + X(2.2)); ctx.stroke();
-      bx += X(3.0);
-      text(ctx, '다음 방문부터 달라진 점을 이 자리에 한 줄로 정리해 드려요', bx, cmpCy, { w: 500, pt: 10.4, color: '#6F645B' });
+      drawCmpRow(cmpTop + cmpH / 2, '첫 맞춤 기록', C.sage, '', null, '다음 방문부터 달라진 점을 이 자리에 한 줄로 정리해 드려요', '#6F645B', 500);
     }
 
     /* ═══════════ 그리기: 01 상태 체크 ═══════════ */
@@ -773,7 +836,7 @@
     });
     // 범례
     const fY = tilesTop + tilesTotal + X(1.2) + footH / 2;
-    const legend = [['항목별 상태', '#8C7B6E', 500], ['  ·  ', '#B9AC93', 400], ['좋음', C.sage, 600], ['  ·  ', '#B9AC93', 400], ['보통', C.warmGray, 600], ['  ·  ', '#B9AC93', 400], ['집중', C.burg, 700]];
+    const legend = [['상태 배지 기준', '#8C7B6E', 600], ['  ·  ', '#B9AC93', 400], ['좋음', C.sage, 600], [' / ', '#B9AC93', 400], ['보통', C.warmGray, 600], [' / ', '#B9AC93', 400], ['집중', C.burg, 700]];
     let lgW = 0;
     legend.forEach(sg => { lgW += text(ctx, sg[0], 0, 0, { w: sg[2], pt: 8.4, measureOnly: true }); });
     let lgX = contentX + contentW - lgW;
@@ -817,26 +880,40 @@
       ky += rh;
     });
 
-    // 03 주의사항
+    // 03 주의사항 (스킨: 4줄 리스트 / 바디: 피할 것 · 챙길 것 소구분)
     let ay = row23Top + padTop23 + sec3Block;
-    avRows.forEach((r, i) => {
+    avParts.forEach((r, i) => {
+      if (r.type === 'group') {
+        const keep = r.tone === 'keep';
+        const pPt = 8.8, pH = X(4.5), pPadX = X(2.8);
+        ctx.font = '700 ' + F(pPt).toFixed(2) + 'px ' + FONT_SANS;
+        const pTW = ctx.measureText(r.label).width;
+        const pw = pTW + pPadX * 2;
+        const py = ay + (r.h - pH) / 2;
+        rr(ctx, c3CX, py, pw, pH, pH / 2);
+        ctx.fillStyle = keep ? C.sageBg : '#F3DEDB'; ctx.fill();
+        ctx.strokeStyle = keep ? C.sageBorder : '#E0BDB8'; ctx.lineWidth = X(0.28); ctx.stroke();
+        text(ctx, r.label, c3CX + pw / 2, py + pH / 2 + X(0.03), { w: 700, pt: pPt, color: keep ? C.sage : C.burg, align: 'center' });
+        ay += r.h;
+        return;
+      }
       const cx0 = c3CX + avIconD / 2;
       const lineCy = ay + avPadY + avLineH / 2;
-      if (r.it.ok) drawIconCheck(ctx, cx0, lineCy, avIconD);
+      if (r.ok) drawIconCheck(ctx, cx0, lineCy, avIconD);
       else drawIconCross(ctx, cx0, lineCy, avIconD);
       const tx3 = c3CX + avIconD + avGap;
       r.lines.forEach((ln, li) => {
         if (li === 0) text(ctx, ln, tx3, lineCy, { w: 600, pt: r.pt, color: '#3A1B20' });
         else text(ctx, ln, tx3, lineCy + avLineH * li, { w: 600, pt: r.pt, color: '#3A1B20' });
       });
-      if (i < avRows.length - 1) {
+      if (i < avParts.length - 1 && avParts[i + 1].type === 'item') {
         const ly = ay + r.h;
         ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#E3CFC8'; ctx.lineWidth = bw;
         ctx.beginPath(); ctx.moveTo(c3CX, ly); ctx.lineTo(c3CX + c3CW, ly); ctx.stroke(); ctx.restore();
       }
       ay += r.h;
     });
-    ay += X(1.6);
+    ay += X(1.2);
     rr(ctx, c3CX + bw / 2, ay + bw / 2, c3CW - bw, avNoteH - bw, X(2));
     ctx.fillStyle = '#FFFDFB'; ctx.fill();
     ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#D3ADA5'; ctx.lineWidth = bw; ctx.stroke(); ctx.restore();
@@ -844,49 +921,34 @@
       text(ctx, ln, c3CX + bw + notePad, ay + bw + notePad + noteLineH * (li + 0.5), { w: 400, pt: 8.4, color: '#7A5A52' });
     });
 
-    /* ═══════════ 그리기: 04 7일 체크표 (네이비) ═══════════ */
+    /* ═══════════ 그리기: 04 핵심 홈케어 가이드 (네이비) ═══════════ */
     rr(ctx, cardX + bw / 2, s4Top + bw / 2, cardW - bw, s4H - bw, X(3));
     ctx.fillStyle = cssGrad(ctx, cardX, s4Top, cardW, s4H, 112, [[0, '#131D33'], [0.56, '#1E2A47'], [1, '#27365B']]);
     ctx.fill();
     secHead(s4CX, s4Top + padT4, s4CW, '04', K.s4Title, '', { numCol: '#D9BE90', titleCol: '#FBF6EC', lineCol: 'rgba(184,150,88,0.5)', titlePt: 15.2 });
     // 섹션 부제는 타이틀 줄 오른쪽 끝(카드 전체 폭)에 — QR 카드는 그 아래에 놓인다
-    text(ctx, K.s4Sub, cardX + cardW - padR4, s4Top + padT4 + SEC_CONTENT_H - F(15.2) / 2, { w: 400, pt: 8.5, color: 'rgba(247,239,224,0.74)', align: 'right' });
+    fitText(ctx, K.s4Sub, cardX + cardW - padR4, s4Top + padT4 + SEC_CONTENT_H - F(15.2) / 2, guideW + qrcW + X(3.6), { w: 400, pt: 8.5, color: 'rgba(247,239,224,0.74)', align: 'right', minPt: 7.2 });
 
-    // 표
-    const tblTop = s4Top + padT4 + SEC_HEAD_H;
-    const dayW = (tableW - X(40)) / 7; // 7일 칸
-    const c1W = tableW - dayW * 7;
-    const thCy1 = tblTop + d1H / 2;
-    const thCy2 = tblTop + d1H + dayGap + d2H / 2;
-    text(ctx, '홈케어 항목', s4CX + X(0.3), tblTop + (d1H + dayGap + d2H) / 2, { w: 600, pt: 8.3, color: '#D9BE90', ls: 0.12 });
-    const vDate = m.date || fmtDate(new Date());
-    for (let i = 0; i < 7; i++) {
-      const dcx = s4CX + c1W + dayW * (i + 0.5);
-      text(ctx, 'DAY ' + (i + 1), dcx, thCy1, { fam: FONT_CORM, w: 600, pt: 7.8, color: '#F3E2BE', ls: 0.04, align: 'center' });
-      const dd = parseDs(addDays(vDate, i));
-      text(ctx, pad2(dd.getMonth() + 1) + '.' + pad2(dd.getDate()), dcx, thCy2, { w: 400, pt: 6.8, color: 'rgba(247,239,224,0.62)', align: 'center' });
-    }
-    ctx.strokeStyle = 'rgba(184,150,88,0.5)'; ctx.lineWidth = X(0.3);
-    ctx.beginPath(); ctx.moveTo(s4CX, tblTop + thH); ctx.lineTo(s4CX + tableW, tblTop + thH); ctx.stroke();
-    const cbS = X(4.2);
+    // 핵심 홈케어 3줄 (큰 글씨)
+    const guideTop = s4Top + padT4 + SEC_HEAD_H;
     K.s4Rows.forEach((rowTxt, ri) => {
-      const ry = tblTop + thH + bw + ri * row4H;
-      const cy = ry + row4H / 2;
-      fitText(ctx, rowTxt, s4CX + X(0.3), cy, c1W - X(1.2), { w: 600, pt: 10.6, color: '#FBF6EC', minPt: 9.0 });
-      for (let j = 0; j < 7; j++) {
-        const ccx = s4CX + c1W + dayW * (j + 0.5);
-        rr(ctx, ccx - cbS / 2, cy - cbS / 2, cbS, cbS, X(1.0));
-        ctx.strokeStyle = 'rgba(247,239,224,0.62)'; ctx.lineWidth = X(0.32); ctx.stroke();
-      }
+      const cy = guideTop + row4H * (ri + 0.5);
+      const nR = X(3.0), nCx = s4CX + nR + X(0.2);
+      ctx.beginPath(); ctx.arc(nCx, cy, nR, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(184,150,88,0.20)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(217,190,144,0.78)'; ctx.lineWidth = X(0.3); ctx.stroke();
+      text(ctx, String(ri + 1), nCx, cy + X(0.1), { fam: FONT_CORM, w: 600, pt: 12.6, color: '#F3E2BE', align: 'center' });
+      fitText(ctx, rowTxt, s4CX + nR * 2 + X(2.8), cy, guideW - (nR * 2 + X(2.8)), { w: 600, pt: 15.2, color: '#FBF6EC', minPt: 11.8 });
       if (ri < K.s4Rows.length - 1) {
-        ctx.strokeStyle = 'rgba(247,239,224,0.15)'; ctx.lineWidth = X(0.25);
-        ctx.beginPath(); ctx.moveTo(s4CX, ry + row4H); ctx.lineTo(s4CX + tableW, ry + row4H); ctx.stroke();
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(247,239,224,0.18)'; ctx.lineWidth = X(0.26);
+        ctx.beginPath(); ctx.moveTo(s4CX + X(0.6), guideTop + row4H * (ri + 1)); ctx.lineTo(s4CX + guideW - X(0.6), guideTop + row4H * (ri + 1)); ctx.stroke();
+        ctx.restore();
       }
     });
 
     // QR 카드 (가로형)
     const qrcX = cardX + cardW - padR4 - qrcW;
-    const qrcY = s4Top + padT4 + SEC_HEAD_H + (s4BodyH - qrcH) / 2;
+    const qrcY = guideTop + (s4BodyH - qrcH) / 2;
     drawCard(qrcX, qrcY, qrcW, qrcH, C.white, C.tileBorder, 2.6);
     if (assets && assets.qr) {
       ctx.save(); ctx.imageSmoothingEnabled = false;
@@ -901,7 +963,8 @@
     qy += qdH + X(0.5);
     fitText(ctx, m.nextSub || '', qTX, qy + qsH / 2, qTW, { w: 500, pt: 8.4, color: '#7A6E62', minPt: 6.6 });
     qy += qsH + X(0.7);
-    text(ctx, 'litt.ly/eolgulbit.com', qTX, qy + quH / 2, { fam: FONT_CORM, w: 600, pt: 7.6, color: '#8C7B6E', ls: 0.04 });
+    // URL은 선명한 산세리프(Pretendard) — Cormorant 소형에서 e가 c처럼 뭉개지지 않게
+    fitText(ctx, 'litt.ly/eolgulbit.com', qTX, qy + quH / 2, qTW, { w: 600, pt: 8.6, color: '#6F645B', minPt: 7.4 });
     qy += quH + X(0.3);
     text(ctx, '찍으면 예약 · 안내 링크', qTX, qy + qcH / 2, { w: 600, pt: 7.8, color: C.navy });
 
@@ -950,14 +1013,15 @@
     return {
       width: W, height: H,
       metrics: {
-        kind: kind, hdrBottom: hdrBottom, cmpTop: cmpTop, cmpH: cmpH, s1Top: s1Top, s1H: s1H, s1Bottom: s1Top + s1H,
-        row23Top: row23Top, row23H: row23H, row23Bottom: row23Top + row23H, c2H: c2H, c3H: c3H,
-        s4Top: s4Top, s4H: s4H, s4Bottom: s4Top + s4H, tableH: tableH, qrcH: qrcH,
+        kind: kind, sessionLabel: m.sessionLabel || '', hdrBottom: hdrBottom, cmpTop: cmpTop, cmpH: cmpH, cmpRows: cmpRows, hasCum: hasCum,
+        s1Top: s1Top, s1H: s1H, s1Bottom: s1Top + s1H,
+        row23Top: row23Top, row23H: row23H, row23Bottom: row23Top + row23H, c2H: c2H, c3H: c3H, avH: avH,
+        s4Top: s4Top, s4H: s4H, s4Bottom: s4Top + s4H, guideH: guideH, guideW: guideW, qrcH: qrcH,
         noteTop: noteTop, noteH: noteH, noteBottom: noteBottom, footerLimit: FOOTER_LIMIT,
         footerTop: X(289.3) - F(f1Pt) / 2, footerBottom: X(293.3) + F(7.2) / 2, slack: slack, extra: extra,
         over: noteBottom > FOOTER_LIMIT,
         cmpCount: cmp ? cmp.items.length : -1, dirPt: dirPt, dirLines: dirLines.length,
-        tileH: tileH, tileW: tileW, row4H: row4H, qrcW: qrcW, tableW: tableW, c2W: c2W, c3W: c3W
+        tileH: tileH, tileW: tileW, row4H: row4H, qrcW: qrcW, c2W: c2W, c3W: c3W
       }
     };
   }

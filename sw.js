@@ -7,7 +7,7 @@
  *   그 밖의 정적 파일은 캐시 우선.
  * · 다른 출처(script.google.com 등) 요청은 가로채지 않고 브라우저가 그대로 보낸다.
  */
-const CACHE_NAME = 'eolgulbit-shell-v13';
+const CACHE_NAME = 'eolgulbit-shell-v14';
 const SHELL_FILES = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png', './care-report.js', './assets/care-report/seal_ivory.png', './assets/care-report/qr_littly.png', './assets/care-report/m1_dry.svg', './assets/care-report/m_oil.svg', './assets/care-report/m3_cheek.svg', './assets/care-report/m_itch.svg', './assets/care-report/m2_flake.svg', './assets/care-report/lift.svg', './assets/care-report/m_pore.svg', './assets/care-report/m4_neck.svg', './assets/care-report/back.svg', './assets/care-report/trap.svg', './assets/care-report/legs.svg', './assets/care-report/l_energy.svg', './assets/care-report/l3_circulation.svg', './assets/care-report/m_tone.svg', './assets/care-report/m_wrinkle.svg', './assets/care-report/m_pigment.svg', './assets/care-report/m_temp.svg'];
 
 self.addEventListener('install', (event) => {

@@ -721,7 +721,8 @@
   .cr-card label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
   .cr-card input[type="text"], .cr-card input[type="date"], .cr-card input[type="number"], .cr-card textarea { margin-bottom: 0; margin-top: 3px; padding: 7px 9px; font-size: 13px; background: #FFFFFF; }
   .cr-card textarea { min-height: 44px; line-height: 1.45; }
-  .cr-row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+  .cr-row2 { display: grid; grid-template-columns: minmax(0, 1fr) 62px auto; gap: 8px; align-items: end; }
+  .cr-row2 .cr-sessctl input { text-align: center; padding: 7px 4px; }
   .cr-row2 .cr-mask { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--burgundy); background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; height: 35px; margin-bottom: 8px; white-space: nowrap; cursor: pointer; }
   .cr-row2 .cr-mask input { width: auto; margin: 0; padding: 0; }
   .cr-row3 { display: grid; grid-template-columns: 1.05fr 1.15fr .68fr; gap: 7px; }
@@ -1312,11 +1313,13 @@
       <div class="cr-card">
         <div class="cr-row2">
           <label>고객명<input type="text" id="crName" autocomplete="off" /></label>
+          <label class="cr-sessctl" title="회차 (자동 계산 · 직접 고칠 수 있어요)">회차<input type="number" id="crSession" min="1" max="99" step="1" inputmode="numeric" />
+          </label>
           <label class="cr-mask" title="이름 가리기 (김○○ 고객님)"><input type="checkbox" id="crMask" checked /> 이름 가리기</label>
         </div>
         <div class="cr-row3">
           <label>관리일<input type="date" id="crDate" /></label>
-          <label>프로그램<input type="text" id="crProgram" autocomplete="off" /></label>
+          <label>프로그램<input type="text" id="crProgram" autocomplete="off" placeholder="예: 정돈;결" /></label>
           <label>소요(분)<input type="number" id="crDuration" min="0" step="5" inputmode="numeric" /></label>
         </div>
         <label>오늘의 아로마<input type="text" id="crAroma" autocomplete="off" placeholder="예: 라벤더 · 베르가못 (진정 블렌딩)" /></label>
@@ -1325,7 +1328,7 @@
       </div>
       <div class="cr-card">
         <div class="cr-sec-title">01 상태 체크 <small>점을 눌러 1~5단계 조정</small></div>
-        <div class="cr-sub-note" id="crItemNote">봄텍 A-ONE Smart 8항목 기준 · 항목별 상태 좋음 / 보통 / 집중</div>
+        <div class="cr-sub-note" id="crItemNote">봄텍 A-ONE Smart 8항목 기준 · 상태 배지 기준 · 좋음 / 보통 / 집중</div>
         <div id="crDots"></div>
         <div class="cr-press" id="crPressWrap">
           <span>압 강도</span>
@@ -3744,6 +3747,25 @@
     cands.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
     return cands[0] || null;
   }
+  /* [v3] 1회차(첫 기록) — 같은 고객 · 같은 종류의 가장 오래된 기록 */
+  function crFindFirstReport(c, kind, dateStr) {
+    const list = Array.isArray(c && c.careReports) ? c.careReports : [];
+    const cands = list.filter(r => r && r.levels && r.kind === kind && r.date && String(r.date) < String(dateStr));
+    cands.sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")));
+    return cands[0] || null;
+  }
+  /* [v3] 회차 번호 — 같은 고객(cid) · 같은 종류의 리포트 날짜 수 + 오늘(현재 리포트) */
+  function crCountSessions(c, kind, dateStr) {
+    const list = Array.isArray(c && c.careReports) ? c.careReports : [];
+    const seen = {};
+    list.forEach(r => { if (r && r.levels && r.kind === kind && r.date && String(r.date) <= String(dateStr)) seen[r.date] = true; });
+    if (dateStr) seen[dateStr] = true;
+    return Math.max(1, Object.keys(seen).length);
+  }
+  function crSessionLabel(n) {
+    const num = Math.max(1, Math.min(99, Math.round(Number(n) || 1)));
+    return num + "회차 리포트";
+  }
   function crFmtStamp(iso) {
     const d = iso ? new Date(iso) : null;
     if (!d || isNaN(d.getTime())) return "";
@@ -3761,11 +3783,19 @@
     time.textContent = sent ? (crFmtStamp(crState.sentAt) + " 저장 · 눌러서 취소할 수 있어요") : "PNG 저장·공유하면 자동으로 표시돼요";
     btn.textContent = sent ? "표시 취소" : "발송됨으로 표시";
   }
-  // 현재 날짜·종류에 맞는 직전 기록과 발송 상태를 다시 읽는다
+  // 현재 날짜·종류에 맞는 직전 기록, 1회차 기록, 회차, 발송 상태를 다시 읽는다
   function crSyncDerived() {
     if (!crState || !window.CareReport) return;
     const p = crFindPrevReport(crState.c, crState.kind, crState.date);
+    const f = crFindFirstReport(crState.c, crState.kind, crState.date);
     crState.prev = p ? { date: p.date, kind: p.kind, levels: p.levels } : null;
+    crState.first = (f && (!p || f.date !== p.date)) ? { date: f.date, kind: f.kind, levels: f.levels } : null;
+    if (!crState.sessionTouched) {
+      crState.sessionNo = crCountSessions(crState.c, crState.kind, crState.date);
+      crState.sessionLabel = crSessionLabel(crState.sessionNo);
+      const sEl = document.getElementById("crSession");
+      if (sEl) sEl.value = String(crState.sessionNo);
+    }
     const rec = crReportRecord(crState.c, crState.date, crState.kind);
     crState.sentAt = rec && rec.sentAt ? rec.sentAt : "";
     crUpdateSentUI();
@@ -3782,6 +3812,8 @@
     if (!rec) { rec = { date: crState.date, kind: crState.kind, sentAt: "" }; c.careReports.push(rec); }
     const K = window.CareReport.KINDS[crState.kind];
     rec.program = crState.program || "";
+    // 회차(sessionLabel)는 직접 고쳤을 때만 저장 — 그 외엔 careReports 날짜 수로 자동 계산
+    if (crState.sessionTouched) rec.sessionLabel = crState.sessionLabel || crSessionLabel(crState.sessionNo);
     rec.levels = {};
     K.items.forEach(it => { rec.levels[it.id] = Math.max(1, Math.min(5, Math.round(Number(crState.levels[it.id]) || it.base))); });
     rec.updatedAt = new Date().toISOString();
@@ -3876,7 +3908,7 @@
     try { c = JSON.parse(raw); } catch (e) { return; }
     const CR = window.CareReport;
     const chDateVal = (document.getElementById("chDate") && document.getElementById("chDate").value) || fmtDate(new Date());
-    const chProgVal = (document.getElementById("chProg") && document.getElementById("chProg").value) || "정돈(결)";
+    const chProgVal = (document.getElementById("chProg") && document.getElementById("chProg").value) || "정돈;결";
     const chPressVal = (document.getElementById("chPress") && document.getElementById("chPress").value) || "중간";
     let src = entry || crCollectFormEntry();
     if (!src) {
@@ -3914,13 +3946,19 @@
       levels, pressure: CR.mapPressure(src.pressure),
       nextDate, nextSub, nextProg, nextFromBooking, nextTouched: false,
       director: CR.defaultDirectorNote(kind, levels), directorTouched: false,
-      prev: null, sentAt: ""
+      prev: null, first: null, sentAt: "",
+      sessionNo: 1, sessionLabel: crSessionLabel(1), sessionTouched: false
     };
+    // 이미 저장된 리포트가 있고 회차를 직접 고쳤다면 그 값을 유지
+    const savedRec = crReportRecord(c, visitDate, kind);
+    const savedNo = savedRec && savedRec.sessionLabel ? parseInt(String(savedRec.sessionLabel).replace(/[^0-9]/g, ""), 10) : 0;
+    if (savedNo >= 1) { crState.sessionNo = savedNo; crState.sessionLabel = crSessionLabel(savedNo); crState.sessionTouched = true; }
     document.getElementById("crName").value = crState.customerName;
     document.getElementById("crMask").checked = true;
     document.getElementById("crDate").value = crState.date;
     document.getElementById("crProgram").value = crState.program;
     document.getElementById("crDuration").value = String(crState.duration || "");
+    document.getElementById("crSession").value = String(crState.sessionNo);
     document.getElementById("crAroma").value = crState.aroma;
     document.getElementById("crCare").value = crState.careDetail;
     document.getElementById("crNote").value = crState.note;
@@ -3942,7 +3980,7 @@
     const CR = window.CareReport;
     document.querySelectorAll("#crKind button").forEach(b => b.classList.toggle("on", b.dataset.kind === crState.kind));
     const inNote = document.getElementById("crItemNote");
-    if (inNote) inNote.textContent = crState.kind === "skin" ? "봄텍 A-ONE Smart 8항목 기준 · 항목별 상태 좋음 / 보통 / 집중" : "항목별 상태 좋음 / 보통 / 집중";
+    if (inNote) inNote.textContent = crState.kind === "skin" ? "봄텍 A-ONE Smart 8항목 기준 · 상태 배지 기준 · 좋음 / 보통 / 집중" : "상태 배지 기준 · 좋음 / 보통 / 집중";
     const box = document.getElementById("crDots");
     box.innerHTML = K.items.map(it => {
       const lv = Math.max(1, Math.min(5, Number(crState.levels[it.id]) || it.base));
@@ -4021,7 +4059,9 @@
       nextDate: st.nextDate,
       nextSub: st.nextSub,
       director: st.director,
-      prev: st.prev || null
+      sessionLabel: st.sessionLabel || "",
+      prev: st.prev || null,
+      first: st.first || null
     };
   }
 
@@ -4144,6 +4184,13 @@
     };
     on("crName", "input", v => { crState.customerName = v; crRequestRender(); });
     on("crMask", "change", (v, el) => { crState.mask = !!el.checked; crRequestRender(); });
+    on("crSession", "input", v => {
+      const n = Math.max(1, Math.min(99, Math.round(Number(v) || 1)));
+      crState.sessionNo = n;
+      crState.sessionLabel = crSessionLabel(n);
+      crState.sessionTouched = true;
+      crRequestRender();
+    });
     on("crDate", "change", v => {
       if (!v) return;
       crState.date = v;
