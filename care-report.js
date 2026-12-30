@@ -1,5 +1,7 @@
 /* ────────────────────────────────────────────────────────────
-   케어 리포트 v4 (2026-12-30) — 차팅 연동 · 사진 없는 피부/바디 리포트
+   케어 리포트 v4.1 (2026-12-30) — 차팅 연동 · 사진 없는 피부/바디 리포트
+   · v4.1: `04 핵심 홈케어 가이드` 3줄을 오늘 관리 중점(focus) 항목에 맞춰 자동 조합
+          (관리 중점 우선 → 보통 → 기본 공통 팁, 중복 없이 정확히 3줄 · 모달에서 직접 수정·자동 채우기)
    · 순수 클라이언트 <canvas> 1240×1754 (A4 비율) 렌더 → PNG 저장 / 공유
    · v4 업그레이드 (4개 AI 만장일치 TOP 3 반영)
        ① 상단 `1회차 → 오늘` 비교 블록(연도 포함 날짜 · 핵심 3항목 state→state) + `다음 5회 목표` 1줄
@@ -38,6 +40,29 @@
   };
   /* 아로마 영문 코드 → 고객이 바로 읽는 한 단어 설명 */
   const BLEND_WORD = { BALANCE: '밸런싱', ENERGY: '활력', RELAX: '이완', LOVE: '릴랙싱', PURIFY: '정화', FOCUS: '리프레시', HARMONY: '조화' };
+
+  /* ── [v4.1] 항목별 핵심 홈케어 팁 (일상어 1줄) ───────────────
+     관리 중점(focus) 항목이 있으면 그 항목의 팁을 먼저, 3줄이 덜 차면 보통(3점) → 기본 공통 팁 순으로 채운다 */
+  const HOMECARE_TIPS = {
+    skin: {
+      moist: '미온수 클렌징 · 수분·장벽 보습 겹바르기',
+      oil: '가벼운 보습 · 유분 많은 크림 얇게',
+      tone: '자외선 차단 꼼꼼히 · 수분 챙기기',
+      pigment: '외출 전 자외선 차단 · 덧바르기 챙기기',
+      firm: '턱선·볼 위로 가볍게 바르기 · 충분한 수면',
+      wrinkle: '건조 부위 보습 · 찡그림 습관 줄이기',
+      pore: '미온수 클렌징 · 피지 자극·손 만짐 피하기',
+      temp: '뜨거운 물·사우나 피하기 · 진정 보습'
+    },
+    body: {
+      neck: '어깨·목 5분 가볍게 스트레칭',
+      back: '가슴 펴는 기지개 · 등 따뜻하게',
+      trap: '턱 당긴 바른 자세 · 온찜질 10분',
+      leg: '잠들기 전 다리 올리기 10분',
+      fatigue: '일찍 눕기 · 충분한 수면 챙기기',
+      circ: '미온수 충분히 마시기 (1L~1.5L)'
+    }
+  };
 
   const ASSET_BASE = './assets/care-report/';
   const ICON_FILES = ['m1_dry', 'm_oil', 'm3_cheek', 'm_itch', 'm2_flake', 'lift', 'm_pore', 'm4_neck',
@@ -151,6 +176,11 @@
     const s = String(program || '');
     if (/흐름|온전|비움|등|하체|상체|바디|웨딩|복부|전신|체형/.test(s)) return 'body';
     return 'skin';
+  }
+  /* [v4.1] 브랜드 프로그램명 표시용 — DB 원본 `빛채(담)`·`정돈(결)`은 그대로 두고 리포트에는 `빛채;담`·`정돈;결`로 출력
+     · 2글자 브랜드명 + (1글자 한글) 패턴만 `;`로 변환 — `(60분 · 90,000원)` 같은 일반 괄호는 건드리지 않는다 */
+  function fmtProgName(name) {
+    return String(name == null ? '' : name).replace(/(정돈|빛채|향연|온전|흐름|균형)\s*\(\s*(결|담|쉼|율|선|정)\s*\)/g, '$1;$2');
   }
   function mapPressure(p) {
     const s = String(p || '');
@@ -324,6 +354,44 @@
   /* ── `다음 5회 목표` 자동값 — 관리 중점 항목 기반 간결 생성 ── */
   function defaultGoal(kind, levels) {
     return pickFocus(kind, levels).picks.map(s => s.it.name).join(' · ');
+  }
+
+  /* ── [v4.1] `04 핵심 홈케어 가이드` 3줄 자동 조합 ─────────────
+     ① 관리 중점(focus) 항목을 점수·심각도(높은 sc, 동률은 A-ONE 순번) 순으로 최대 3줄
+     ② 3줄이 덜 차면 보통(3점) 항목을 순번 순으로
+     ③ 그래도 덜 차면 항목 종류 기본 공통 팁(s4Rows) → 남은 항목 팁 순으로
+     · 같은 문구는 한 번만 · 항상 정확히 3줄 */
+  function defaultHomecare(kind, levels) {
+    const k = kind === 'body' ? 'body' : 'skin';
+    const K = KINDS[k];
+    const T = HOMECARE_TIPS[k];
+    const scored = K.items.map((it, idx) => {
+      const l = clampLv((levels || {})[it.id] || it.base);
+      return { it, key: badgeOf(it, l).key, sc: it.polarity === 'good' ? (6 - l) : l, ord: it.ord != null ? it.ord : idx + 1 };
+    });
+    const byScore = (a, b) => b.sc - a.sc || a.ord - b.ord;
+    const focus = scored.filter(s => s.key === 'focus').sort(byScore);
+    const mid = scored.filter(s => s.key === 'mid').sort((a, b) => a.ord - b.ord);
+    const rest = scored.slice().sort(byScore);
+    const out = [], used = {};
+    const norm = s => String(s).replace(/\s+/g, '');
+    const add = t => {
+      if (!t || out.length >= 3) return;
+      const key = norm(t);
+      if (used[key]) return;
+      used[key] = true; out.push(t);
+    };
+    focus.forEach(s => add(T[s.it.id]));
+    mid.forEach(s => add(T[s.it.id]));
+    (K.s4Rows || []).forEach(add);
+    rest.forEach(s => add(T[s.it.id]));
+    return out.slice(0, 3);
+  }
+  /* 직접 수정값(custom) 3줄이 있으면 빈칸만 자동값으로 메워 항상 3줄로 맞춘다 */
+  function resolveHomecare(kind, levels, custom) {
+    const auto = defaultHomecare(kind, levels);
+    if (!Array.isArray(custom)) return auto;
+    return [0, 1, 2].map(i => String(custom[i] == null ? '' : custom[i]).trim() || auto[i]);
   }
 
   /* ── 원장 한마디 자동 문구 ──
@@ -513,6 +581,7 @@
     const kind = m.kind === 'body' ? 'body' : 'skin';
     const K = KINDS[kind];
     const levels = m.levels || {};
+    const hcLines = resolveHomecare(kind, levels, m.homecare);
     const W = CR_W, H = CR_H, PADX = X(14);
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
@@ -676,7 +745,7 @@
     const guideW = cardW - padL4 - padR4 - qrcW - X(3.6);
     const s4CX = cardX + padL4, s4CW = guideW;
     const row4H = X(9.1);
-    const guideH = row4H * K.s4Rows.length;
+    const guideH = row4H * hcLines.length;
     // QR 카드 (가로형: 왼쪽 QR · 오른쪽 다음 추천일)
     const qPad = X(2.8), qrSize = X(19.4), qGap = X(2.3);
     const qlH = F(8.0), qdH = F(15.6), qsH = F(8.8), quH = F(9.0), qcH = F(8.2);
@@ -808,7 +877,7 @@
     const custTxt = m.customer || '고객님';
     fitText(ctx, custTxt, i1x, valCy, i2x - i1x - X(4), { w: 600, pt: 12.8, color: '#FDF8EE', minPt: 9 });
     fitText(ctx, fmtKoreanDate(m.date), i2x + X(4.8), valCy, i3x - i2x - X(4.8) - X(2), { w: 600, pt: 12.8, color: '#FDF8EE', minPt: 9 });
-    const progTxt = (m.program || '') + (Number(m.duration) > 0 ? ' · ' + Number(m.duration) + '분' : '');
+    const progTxt = fmtProgName(m.program) + (Number(m.duration) > 0 ? ' · ' + Number(m.duration) + '분' : '');
     fitText(ctx, progTxt, i3x + X(4.8), valCy, W - PADX - (i3x + X(4.8)), { w: 600, pt: 12.8, color: '#FDF8EE', minPt: 9 });
 
     // 헤더 아래 골드 라인
@@ -1030,9 +1099,9 @@
     // 섹션 부제는 타이틀 줄 오른쪽 끝(카드 전체 폭)에 — QR 카드는 그 아래에 놓인다
     fitText(ctx, K.s4Sub, cardX + cardW - padR4, s4Top + padT4 + SEC_CONTENT_H - F(15.2) / 2, guideW + qrcW + X(3.6), { w: 400, pt: 8.8, color: 'rgba(247,239,224,0.74)', align: 'right', minPt: 7.4 });
 
-    // 핵심 홈케어 3줄 (큰 글씨)
+    // 핵심 홈케어 3줄 (큰 글씨) — 관리 중점 항목 맞춤 자동값 또는 원장님이 직접 고친 값
     const guideTop = s4Top + padT4 + SEC_HEAD_H;
-    K.s4Rows.forEach((rowTxt, ri) => {
+    hcLines.forEach((rowTxt, ri) => {
       const cy = guideTop + row4H * (ri + 0.5);
       const nR = X(3.0), nCx = s4CX + nR + X(0.2);
       ctx.beginPath(); ctx.arc(nCx, cy, nR, 0, Math.PI * 2);
@@ -1040,7 +1109,7 @@
       ctx.strokeStyle = 'rgba(217,190,144,0.78)'; ctx.lineWidth = X(0.3); ctx.stroke();
       text(ctx, String(ri + 1), nCx, cy + X(0.1), { fam: FONT_CORM, w: 600, pt: 12.6, color: '#F3E2BE', align: 'center' });
       fitText(ctx, rowTxt, s4CX + nR * 2 + X(2.8), cy, guideW - (nR * 2 + X(2.8)), { w: 600, pt: 15.2, color: '#FBF6EC', minPt: 11.8 });
-      if (ri < K.s4Rows.length - 1) {
+      if (ri < hcLines.length - 1) {
         ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(247,239,224,0.18)'; ctx.lineWidth = X(0.26);
         ctx.beginPath(); ctx.moveTo(s4CX + X(0.6), guideTop + row4H * (ri + 1)); ctx.lineTo(s4CX + guideW - X(0.6), guideTop + row4H * (ri + 1)); ctx.stroke();
         ctx.restore();
@@ -1062,7 +1131,7 @@
     qy += qlH + X(0.7);
     fitText(ctx, fmtKoreanDate(m.nextDate) || '—', qTX, qy + qdH / 2, qTW, { fam: FONT_SERIF, w: 600, pt: 15.6, color: C.navy, minPt: 10 });
     qy += qdH + X(0.5);
-    fitText(ctx, m.nextSub || '', qTX, qy + qsH / 2, qTW, { w: 500, pt: 8.8, color: '#7A6E62', minPt: 6.8 });
+    fitText(ctx, fmtProgName(m.nextSub || ''), qTX, qy + qsH / 2, qTW, { w: 500, pt: 8.8, color: '#7A6E62', minPt: 6.8 });
     qy += qsH + X(0.7);
     // URL은 선명한 산세리프(Pretendard) — Cormorant 소형에서 e가 c처럼 뭉개지지 않게
     fitText(ctx, 'litt.ly/eolgulbit.com', qTX, qy + quH / 2, qTW, { w: 600, pt: 9.0, color: '#6F645B', minPt: 7.6 });
@@ -1123,7 +1192,8 @@
         footerTop: X(289.3) - F(f1Pt) / 2, footerBottom: X(293.3) + F(7.4) / 2, slack: slack, extra: extra,
         over: noteBottom > FOOTER_LIMIT,
         cmpCount: cmp ? cmp.items.length : -1, dirPt: dirPt, dirLines: dirLines.length,
-        tileH: tileH, tileW: tileW, row4H: row4H, qrcW: qrcW, c2W: c2W, c3W: c3W
+        tileH: tileH, tileW: tileW, row4H: row4H, qrcW: qrcW, c2W: c2W, c3W: c3W,
+        homecare: hcLines.slice()
       }
     };
   }
@@ -1153,8 +1223,8 @@
   window.CareReport = {
     W: CR_W, H: CR_H, KINDS, ICON_FILES, BADGE,
     draw, loadAssets,
-    autoLevels, buildRecipe, defaultDirectorNote, defaultGoal, polarityDirText, polarityDirArrow,
-    maskName, detectKind, mapPressure, formatAroma,
+    autoLevels, buildRecipe, defaultDirectorNote, defaultGoal, defaultHomecare, resolveHomecare, HOMECARE_TIPS, polarityDirText, polarityDirArrow,
+    maskName, detectKind, mapPressure, formatAroma, fmtProgName,
     fmtDate, addDays, diffDays, fmtKoreanDate, fmtShortDate, fmtDotDate,
     badgeOf, buildCompare, clampLv
   };

@@ -772,6 +772,13 @@
   .cr-linkbar .cr-link-t { flex: 1 0 100%; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.3; }
   .cr-linkbar code { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--navy); background: #FFFFFF; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cr-linkbar .cr-copy { flex: none; padding: 6px 10px; border-radius: 9px; border: 1px solid #C9BBA6; background: #FFFFFF; color: var(--burgundy); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  /* [v4.1] 04 핵심 홈케어 가이드 3줄 — 관리 중점 자동 + 직접 수정 */
+  .cr-hc-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .cr-hc-row .cr-hc-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #1E2A47; color: #F3E2BE; font-family: Georgia, 'Times New Roman', serif; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .cr-hc-row input[type="text"] { flex: 1; min-width: 0; margin: 0; padding: 6px 8px; font-size: 12.5px; background: #FFFFFF; }
+  .cr-hc-foot { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+  .cr-hc-foot .cr-hint { flex: 1; margin: 0; }
+  .cr-hc-auto { flex: none; padding: 5px 9px; font-size: 11px; font-weight: 700; border: 1px solid #B89658; border-radius: 9px; color: var(--burgundy); background: #FFFFFF; cursor: pointer; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -961,9 +968,9 @@
         <span class="lbl">관리 프로그램</span>
         <select id="bkService">
           <optgroup label="얼굴빛;光彩">
-            <option value="정돈(결)|90000|90000|60">정돈(결) (60분 · 90,000원)</option>
-            <option value="빛채(담)|120000|120000|90">빛채(담) (90분 · 120,000원)</option>
-            <option value="향연(쉼)|150000|150000|120">향연(쉼) (120분 · 150,000원)</option>
+            <option value="정돈(결)|90000|90000|60">정돈;결 (60분 · 90,000원)</option>
+            <option value="빛채(담)|120000|120000|90">빛채;담 (90분 · 120,000원)</option>
+            <option value="향연(쉼)|150000|150000|120">향연;쉼 (120분 · 150,000원)</option>
           </optgroup>
           <optgroup label="체형;鮮">
             <option value="등/복부|90000|90000|60">등/복부 (60분 · 90,000원)</option>
@@ -1219,9 +1226,9 @@
         <div><span class="lbl">관리 프로그램</span>
           <select id="chProg">
             <optgroup label="얼굴빛;光彩">
-              <option value="정돈(결)">정돈(결)</option>
-              <option value="빛채(담)">빛채(담)</option>
-              <option value="향연(쉼)">향연(쉼)</option>
+              <option value="정돈(결)">정돈;결</option>
+              <option value="빛채(담)">빛채;담</option>
+              <option value="향연(쉼)">향연;쉼</option>
             </optgroup>
             <optgroup label="체형;鮮">
               <option value="등/복부">등/복부</option>
@@ -1355,6 +1362,17 @@
         <div class="cr-hint" id="crNextHint"></div>
         <label><span id="crGoalLbl">다음 5회 목표</span><input type="text" id="crGoal" autocomplete="off" placeholder="예: 모공 · 유분" /></label>
         <label>원장 한마디<textarea id="crDirector" rows="3"></textarea></label>
+      </div>
+      <!-- [v4.1] 04 핵심 홈케어 가이드 — 오늘 관리 중점 항목에 맞춰 자동, 직접 수정도 가능 -->
+      <div class="cr-card" id="crHcCard">
+        <div class="cr-sec-title">04 핵심 홈케어 가이드 <small>관리 중점 항목에 맞춰 자동 · 직접 수정 가능</small></div>
+        <div class="cr-hc-row"><span class="cr-hc-n">1</span><input type="text" id="crHc1" autocomplete="off" placeholder="관리 중점 항목에 맞춰 자동으로 채워요" /></div>
+        <div class="cr-hc-row"><span class="cr-hc-n">2</span><input type="text" id="crHc2" autocomplete="off" /></div>
+        <div class="cr-hc-row"><span class="cr-hc-n">3</span><input type="text" id="crHc3" autocomplete="off" /></div>
+        <div class="cr-hc-foot">
+          <span class="cr-hint" id="crHcHint"></span>
+          <button type="button" class="cr-hc-auto" id="crHcAuto">↺ 자동 채우기</button>
+        </div>
       </div>
       <div class="cr-preview-head">미리보기 <span id="crRenderState"></span></div>
       <div class="cr-canvas-wrap"><canvas id="crCanvas" width="1240" height="1754"></canvas></div>
@@ -1653,6 +1671,11 @@
     return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   }
   function fmtWon(n) { return Number(n||0).toLocaleString("ko-KR"); }
+  // [v16] 브랜드 프로그램명 표시용 — DB 원본 `빛채(담)`·`정돈(결)`은 그대로 두고 화면·문자에만 `빛채;담`·`정돈;결`로 보여 준다
+  //  · 2글자 브랜드명 + (1글자 한글) 패턴만 `;`로 변환 — `(60분 · 90,000원)` 같은 일반 괄호는 건드리지 않는다
+  function fmtProgName(name) {
+    return String(name == null ? "" : name).replace(/(정돈|빛채|향연|온전|흐름|균형)\s*\(\s*(결|담|쉼|율|선|정)\s*\)/g, "$1;$2");
+  }
   function toMin(hhmm) { const [h,m]=(hhmm||"10:00").split(":").map(Number); return h*60+(m||0); }
   function minToStr(m) { return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
 
@@ -3786,6 +3809,23 @@
     const el = document.getElementById("crGoalLbl");
     if (el && crState) el.textContent = crGoalLabel(crState.sessionNo);
   }
+  /* [v4.1] 04 핵심 홈케어 가이드 3줄 입력칸 — 자동값/직접 수정값을 그대로 보여 준다 */
+  function crFillHomecareInputs() {
+    if (!crState) return;
+    const hc = Array.isArray(crState.homecare) ? crState.homecare : [];
+    [0, 1, 2].forEach(i => {
+      const el = document.getElementById("crHc" + (i + 1));
+      if (el) el.value = String(hc[i] || "");
+    });
+    crUpdateHomecareHint();
+  }
+  function crUpdateHomecareHint() {
+    const el = document.getElementById("crHcHint");
+    if (!el || !crState) return;
+    el.textContent = crState.homecareTouched
+      ? "직접 수정한 3줄이 리포트에 그대로 들어가요."
+      : "오늘 관리 중점 항목에 맞춰 자동으로 채웠어요.";
+  }
   function crFmtStamp(iso) {
     const d = iso ? new Date(iso) : null;
     if (!d || isNaN(d.getTime())) return "";
@@ -3837,6 +3877,9 @@
     rec.levels = {};
     K.items.forEach(it => { rec.levels[it.id] = Math.max(1, Math.min(5, Math.round(Number(crState.levels[it.id]) || it.base))); });
     rec.goal = String(crState.goal || "").slice(0, 60);
+    /* [v4.1] 핵심 홈케어 3줄 스냅샷 + 직접 수정 여부 (구버전 스냅샷엔 필드 없음 → 자동 계산으로 호환) */
+    rec.homecare = [0, 1, 2].map(i => String((crState.homecare || [])[i] || "").trim().slice(0, 60));
+    rec.homecareCustom = !!crState.homecareTouched;
     rec.updatedAt = new Date().toISOString();
     if (mode === true) rec.sentAt = new Date().toISOString();
     else if (mode === false) rec.sentAt = "";
@@ -3969,6 +4012,7 @@
       nextDate, nextSub, nextProg, nextFromBooking, nextTouched: false,
       director: CR.defaultDirectorNote(kind, levels, { pressure: pressure }), directorTouched: false,
       goal: CR.defaultGoal(kind, levels), goalTouched: false,
+      homecare: CR.defaultHomecare(kind, levels), homecareTouched: false,
       prev: null, first: null, sentAt: "",
       sessionNo: 1, sessionLabel: crSessionLabel(1), sessionTouched: false
     };
@@ -3977,6 +4021,11 @@
     const savedNo = savedRec && savedRec.sessionLabel ? parseInt(String(savedRec.sessionLabel).replace(/[^0-9]/g, ""), 10) : 0;
     if (savedNo >= 1) { crState.sessionNo = savedNo; crState.sessionLabel = crSessionLabel(savedNo); crState.sessionTouched = true; }
     if (savedRec && savedRec.goal) { crState.goal = String(savedRec.goal); crState.goalTouched = true; }
+    /* [v4.1] 직접 고친 홈케어 3줄이 저장돼 있으면 그대로 복원, 아니면 관리 중점 기준 자동 계산 */
+    if (savedRec && savedRec.homecareCustom && Array.isArray(savedRec.homecare)) {
+      crState.homecare = CR.resolveHomecare(kind, levels, savedRec.homecare);
+      crState.homecareTouched = true;
+    }
     document.getElementById("crName").value = crState.customerName;
     document.getElementById("crMask").checked = true;
     document.getElementById("crDate").value = crState.date;
@@ -3990,6 +4039,7 @@
     document.getElementById("crGoal").value = crState.goal;
     crUpdateGoalLabel();
     document.getElementById("crDirector").value = crState.director;
+    crFillHomecareInputs();
     crSyncDerived();
     crRenderControls();
     crUpdateNextHint();
@@ -4030,6 +4080,10 @@
         if (!crState.goalTouched) {
           crState.goal = window.CareReport.defaultGoal(crState.kind, crState.levels);
           document.getElementById("crGoal").value = crState.goal;
+        }
+        if (!crState.homecareTouched) {
+          crState.homecare = window.CareReport.defaultHomecare(crState.kind, crState.levels);
+          crFillHomecareInputs();
         }
         crRenderControls();
         crRequestRender();
@@ -4072,6 +4126,10 @@
       crState.goal = CR.defaultGoal(kind, crState.levels);
       document.getElementById("crGoal").value = crState.goal;
     }
+    /* [v4.1] 리포트 종류가 바뀌면 홈케어 3줄도 새 종류의 관리 중점 기준으로 자동 채운다 */
+    crState.homecare = CR.defaultHomecare(kind, crState.levels);
+    crState.homecareTouched = false;
+    crFillHomecareInputs();
     crSyncDerived();
     crRenderControls();
     crRequestRender();
@@ -4097,6 +4155,7 @@
       nextSub: st.nextSub,
       director: st.director,
       goal: st.goal || "",
+      homecare: st.homecare || null,
       sessionNo: st.sessionNo || 1,
       sessionLabel: st.sessionLabel || "",
       prev: st.prev || null,
@@ -4302,7 +4361,24 @@
     });
     on("crGoal", "input", v => { crState.goal = v; crState.goalTouched = true; crRequestRender(); });
     on("crDirector", "input", v => { crState.director = v; crState.directorTouched = true; crRequestRender(); });
+    /* [v4.1] 핵심 홈케어 3줄 직접 수정 → custom 저장 · 빈칸은 자동값으로 메워진다 */
+    [0, 1, 2].forEach(i => {
+      on("crHc" + (i + 1), "input", v => {
+        if (!Array.isArray(crState.homecare)) crState.homecare = window.CareReport.defaultHomecare(crState.kind, crState.levels);
+        crState.homecare[i] = v;
+        crState.homecareTouched = true;
+        crUpdateHomecareHint();
+        crRequestRender();
+      });
+    });
   })();
+  document.getElementById("crHcAuto").onclick = () => {
+    if (!crState || !window.CareReport) return;
+    crState.homecare = window.CareReport.defaultHomecare(crState.kind, crState.levels);
+    crState.homecareTouched = false;
+    crFillHomecareInputs();
+    crRequestRender();
+  };
 
   document.querySelectorAll("#careReportModal [data-close]").forEach(btn => {
     btn.addEventListener("click", () => careReportModal.classList.remove("open"));
@@ -4683,7 +4759,7 @@
     const bits = [];
     if (p.duration > 0) bits.push(p.duration + "분");
     if (p.price > 0) bits.push(fmtWon(p.price) + "원");
-    return bits.length ? `${p.name} (${bits.join(" · ")})` : p.name;
+    return bits.length ? `${fmtProgName(p.name)} (${bits.join(" · ")})` : fmtProgName(p.name);
   }
   // 예약 모달의 [관리 프로그램] 드롭다운을 저장된 설정으로 다시 채운다.
   // (value 형식 유지: 이름|회원가|비회원가|소요시간 — 기존 저장·가격 로직과 호환)
@@ -4717,7 +4793,7 @@
       og.label = g.group;
       g.items.forEach(p => {
         const o = document.createElement("option");
-        o.value = p.name; o.textContent = p.name;
+        o.value = p.name; o.textContent = fmtProgName(p.name);
         og.appendChild(o);
       });
       sel.appendChild(og);
@@ -4732,7 +4808,7 @@
     const pr = loadPrograms().items.find(p => p.name === name);
     const tmp = document.createElement("option");
     tmp.value = `${name}|${pr ? pr.price : 0}|${pr ? pr.price : 0}|${pr ? pr.duration : 60}`;
-    tmp.textContent = name;
+    tmp.textContent = fmtProgName(name);
     tmp.setAttribute("data-tmp-svc", "1");
     sel.appendChild(tmp);
     sel.value = tmp.value;
@@ -4746,7 +4822,7 @@
       const hit = Array.from(sel.options).find(o => o.value === name);
       if (hit) { sel.value = name; return; }
       const tmp = document.createElement("option");
-      tmp.value = name; tmp.textContent = name; tmp.setAttribute("data-tmp-svc", "1");
+      tmp.value = name; tmp.textContent = fmtProgName(name); tmp.setAttribute("data-tmp-svc", "1");
       sel.appendChild(tmp); sel.value = name;
       return;
     }
@@ -5343,8 +5419,8 @@ ${v.hasNextBooking ? `━━━━━━━━━━━━━━
       name,
       date: dateLbl || "[예약 날짜]",
       time: timeLbl || "[예약 시간]",
-      service: service || "[이용하실 서비스명]",
-      program: service || "[프로그램명]",
+      service: fmtProgName(service) || "[이용하실 서비스명]",
+      program: fmtProgName(service) || "[프로그램명]",
       deductAmt: deduct > 0 ? msgWon(deduct) : "[차감 금액]",
       balance: balance !== null ? msgWon(balance) : "[잔여 이용금액]",
       nextDate: nextBk && nextBk.date ? msgDateLabel(nextBk.date) : "미정 (직접 입력)",
@@ -5369,7 +5445,7 @@ ${v.hasNextBooking ? `━━━━━━━━━━━━━━
       parts.push("연결된 고객 정보 없음 · 이름·잔액은 직접 채워 주세요");
     }
     if (bk && bk.date) {
-      const svc = bk.serviceName || bk.service || "";
+      const svc = fmtProgName(bk.serviceName || bk.service || "");
       parts.push("예약 " + msgDateLabel(bk.date) + " " + msgTimeLabel(bk.time) + (svc ? " · " + svc : ""));
     } else {
       parts.push("등록된 예약 없음 · 날짜·시간은 직접 채워 주세요");
