@@ -731,13 +731,14 @@
   .cr-dotrow { display: flex; align-items: center; gap: 5px; padding: 4px 0; border-bottom: 1px dashed #E3D8C8; }
   .cr-dotrow:last-child { border-bottom: 0; }
   .cr-dotrow .cr-dn { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--navy); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cr-dotrow .cr-dir { display: inline-block; font-size: 10.5px; font-weight: 800; color: #9C8E7F; margin-right: 1px; }
   .cr-dotrow .cr-ds { font-size: 10.5px; font-weight: 600; color: #9A7A40; width: 48px; text-align: right; flex: none; white-space: nowrap; }
   .cr-dots { display: flex; gap: 0; flex: none; }
   .cr-dots button { width: 23px; height: 25px; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .cr-dots button i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #E3D9CB; }
   .cr-dots button.on i { background: var(--burgundy); }
   .cr-dots button:active { transform: scale(0.9); }
-  /* [v2] 좋음 · 보통 · 집중 상태 배지 */
+  /* [v4] 양호 · 보통 · 관리 중점 상태 배지 */
   .cr-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 23px; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.01em; border: 1px solid transparent; white-space: nowrap; transition: background .12s, color .12s; }
   .cr-badge.good { background: #E7EEE9; color: #3D5A50; border-color: #C3D5CB; }
   .cr-badge.mid { background: #F1ECE3; color: #73685C; border-color: #DED4C3; }
@@ -766,6 +767,11 @@
   .cr-actions { display: flex; gap: 7px; margin-bottom: 7px; }
   .cr-actions .btn-blue { flex: 1; padding: 11px 12px; font-size: 13.5px; font-weight: 700; }
   .cr-actions .btn-sm { flex: 1; padding: 10px 10px; font-size: 13px; font-weight: 700; border-color: var(--gold); color: var(--burgundy); background: #FAF6EF; }
+  /* [v4] 문자에 함께 붙일 예약 링크 복사 */
+  .cr-linkbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 7px; padding: 7px 9px 8px; border-radius: 12px; background: #FAF6EF; border: 1px solid var(--border); }
+  .cr-linkbar .cr-link-t { flex: 1 0 100%; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+  .cr-linkbar code { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--navy); background: #FFFFFF; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cr-linkbar .cr-copy { flex: none; padding: 6px 10px; border-radius: 9px; border: 1px solid #C9BBA6; background: #FFFFFF; color: var(--burgundy); font-size: 11.5px; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1322,13 +1328,13 @@
           <label>프로그램<input type="text" id="crProgram" autocomplete="off" placeholder="예: 정돈;결" /></label>
           <label>소요(분)<input type="number" id="crDuration" min="0" step="5" inputmode="numeric" /></label>
         </div>
-        <label>오늘의 아로마<input type="text" id="crAroma" autocomplete="off" placeholder="예: 라벤더 · 베르가못 (진정 블렌딩)" /></label>
+        <label>오늘의 아로마<input type="text" id="crAroma" autocomplete="off" placeholder="예: 로즈 · 일랑일랑 (릴랙싱)" /></label>
         <label>케어 내용 (오늘 진행 순서)<textarea id="crCare" rows="2" placeholder="예: 클렌징 → 아로마 → 데콜테 → 페이스수기 → 모델링팩"></textarea></label>
-        <label>마무리 메모 (상세 메모)<textarea id="crNote" rows="2" placeholder="예: 장벽 크림 듬뿍 · 각질 제거는 쉬어요"></textarea></label>
+        <label>마무리 메모 (상세 메모)<textarea id="crNote" rows="2" placeholder="예: 장벽 크림 충분히 · 각질 제거는 쉬어요"></textarea></label>
       </div>
       <div class="cr-card">
         <div class="cr-sec-title">01 상태 체크 <small>점을 눌러 1~5단계 조정</small></div>
-        <div class="cr-sub-note" id="crItemNote">봄텍 A-ONE Smart 8항목 기준 · 상태 배지 기준 · 좋음 / 보통 / 집중</div>
+        <div class="cr-sub-note" id="crItemNote">봄텍 A-ONE Smart 8항목 기준 · ↑높을수록 양호 / ↓낮을수록 양호 · 배지 양호 / 보통 / 관리 중점</div>
         <div id="crDots"></div>
         <div class="cr-press" id="crPressWrap">
           <span>압 강도</span>
@@ -1347,6 +1353,7 @@
           <input type="date" id="crNextDate" />
         </div>
         <div class="cr-hint" id="crNextHint"></div>
+        <label><span id="crGoalLbl">다음 5회 목표</span><input type="text" id="crGoal" autocomplete="off" placeholder="예: 모공 · 유분" /></label>
         <label>원장 한마디<textarea id="crDirector" rows="3"></textarea></label>
       </div>
       <div class="cr-preview-head">미리보기 <span id="crRenderState"></span></div>
@@ -1360,7 +1367,12 @@
         <button type="button" class="btn-blue" id="crSavePng">📥 이미지 저장 (PNG)</button>
         <button type="button" class="btn-sm" id="crShare">📤 카톡으로 공유</button>
       </div>
-      <div class="cr-hint">저장한 PNG는 갤러리·다운로드에 담겨요. 카톡에 그대로 붙여 보내면 돼요. (사진 없음 · 이름 가리기 기본 ON)</div>
+      <div class="cr-linkbar">
+        <span class="cr-link-t">문자에 함께 붙일 예약 링크</span>
+        <code id="crLinkText">https://litt.ly/eolgulbit.com</code>
+        <button type="button" class="cr-copy" id="crCopyLink">복사</button>
+      </div>
+      <div class="cr-hint">저장한 PNG는 갤러리·다운로드에 담겨요. 카톡에 그대로 붙여 보내고, 문자에는 위 예약 링크를 함께 붙여 주세요. (사진 없음 · 이름 가리기 기본 ON)</div>
     </div>
   </div>
 
@@ -3766,6 +3778,14 @@
     const num = Math.max(1, Math.min(99, Math.round(Number(n) || 1)));
     return num + "회차 리포트";
   }
+  /* [v4] 목표 1줄 라벨 — 10회차는 `10회차 누적 정리` */
+  function crGoalLabel(n) {
+    return Math.round(Number(n) || 1) === 10 ? "10회차 누적 정리" : "다음 5회 목표";
+  }
+  function crUpdateGoalLabel() {
+    const el = document.getElementById("crGoalLbl");
+    if (el && crState) el.textContent = crGoalLabel(crState.sessionNo);
+  }
   function crFmtStamp(iso) {
     const d = iso ? new Date(iso) : null;
     if (!d || isNaN(d.getTime())) return "";
@@ -3789,7 +3809,7 @@
     const p = crFindPrevReport(crState.c, crState.kind, crState.date);
     const f = crFindFirstReport(crState.c, crState.kind, crState.date);
     crState.prev = p ? { date: p.date, kind: p.kind, levels: p.levels } : null;
-    crState.first = (f && (!p || f.date !== p.date)) ? { date: f.date, kind: f.kind, levels: f.levels } : null;
+    crState.first = f ? { date: f.date, kind: f.kind, levels: f.levels } : null;
     if (!crState.sessionTouched) {
       crState.sessionNo = crCountSessions(crState.c, crState.kind, crState.date);
       crState.sessionLabel = crSessionLabel(crState.sessionNo);
@@ -3816,6 +3836,7 @@
     if (crState.sessionTouched) rec.sessionLabel = crState.sessionLabel || crSessionLabel(crState.sessionNo);
     rec.levels = {};
     K.items.forEach(it => { rec.levels[it.id] = Math.max(1, Math.min(5, Math.round(Number(crState.levels[it.id]) || it.base))); });
+    rec.goal = String(crState.goal || "").slice(0, 60);
     rec.updatedAt = new Date().toISOString();
     if (mode === true) rec.sentAt = new Date().toISOString();
     else if (mode === false) rec.sentAt = "";
@@ -3938,14 +3959,16 @@
       nextDate = CR.addDays(visitDate, addN);
       nextSub = (addN / 7) + "주 뒤";
     }
+    const pressure = CR.mapPressure(src.pressure);
     crState = {
       cid, c, customerName: String(c.name || "").trim(), tags: tags,
       kind, kindTouched: false, mask: true,
       date: visitDate, program, duration: dur,
       aroma: src.aroma || "", careDetail: src.careDetail || "", note: src.note || "",
-      levels, pressure: CR.mapPressure(src.pressure),
+      levels, pressure,
       nextDate, nextSub, nextProg, nextFromBooking, nextTouched: false,
-      director: CR.defaultDirectorNote(kind, levels), directorTouched: false,
+      director: CR.defaultDirectorNote(kind, levels, { pressure: pressure }), directorTouched: false,
+      goal: CR.defaultGoal(kind, levels), goalTouched: false,
       prev: null, first: null, sentAt: "",
       sessionNo: 1, sessionLabel: crSessionLabel(1), sessionTouched: false
     };
@@ -3953,6 +3976,7 @@
     const savedRec = crReportRecord(c, visitDate, kind);
     const savedNo = savedRec && savedRec.sessionLabel ? parseInt(String(savedRec.sessionLabel).replace(/[^0-9]/g, ""), 10) : 0;
     if (savedNo >= 1) { crState.sessionNo = savedNo; crState.sessionLabel = crSessionLabel(savedNo); crState.sessionTouched = true; }
+    if (savedRec && savedRec.goal) { crState.goal = String(savedRec.goal); crState.goalTouched = true; }
     document.getElementById("crName").value = crState.customerName;
     document.getElementById("crMask").checked = true;
     document.getElementById("crDate").value = crState.date;
@@ -3963,6 +3987,8 @@
     document.getElementById("crCare").value = crState.careDetail;
     document.getElementById("crNote").value = crState.note;
     document.getElementById("crNextDate").value = crState.nextDate;
+    document.getElementById("crGoal").value = crState.goal;
+    crUpdateGoalLabel();
     document.getElementById("crDirector").value = crState.director;
     crSyncDerived();
     crRenderControls();
@@ -3980,7 +4006,9 @@
     const CR = window.CareReport;
     document.querySelectorAll("#crKind button").forEach(b => b.classList.toggle("on", b.dataset.kind === crState.kind));
     const inNote = document.getElementById("crItemNote");
-    if (inNote) inNote.textContent = crState.kind === "skin" ? "봄텍 A-ONE Smart 8항목 기준 · 상태 배지 기준 · 좋음 / 보통 / 집중" : "상태 배지 기준 · 좋음 / 보통 / 집중";
+    if (inNote) inNote.textContent = crState.kind === "skin"
+      ? "봄텍 A-ONE Smart 8항목 기준 · ↑높을수록 양호 / ↓낮을수록 양호 · 배지 양호 / 보통 / 관리 중점"
+      : "↑높을수록 양호 / ↓낮을수록 양호 · 배지 양호 / 보통 / 관리 중점";
     const box = document.getElementById("crDots");
     box.innerHTML = K.items.map(it => {
       const lv = Math.max(1, Math.min(5, Number(crState.levels[it.id]) || it.base));
@@ -3988,15 +4016,20 @@
       const dots = [1, 2, 3, 4, 5].map(n =>
         `<button type="button" class="${n <= lv ? "on" : ""}" data-item="${it.id}" data-lv="${n}" aria-label="${it.name} ${n}점" aria-pressed="${n === lv}"><i></i></button>`
       ).join("");
-      return `<div class="cr-dotrow"><span class="cr-dn">${it.name}</span><span class="cr-ds">${it.states[lv - 1]}</span><span class="cr-dots">${dots}</span><span class="cr-badge ${bd.key}">${bd.label}</span></div>`;
+      const dirTitle = it.polarity === "good" ? "높을수록 양호" : "낮을수록 양호";
+      return `<div class="cr-dotrow"><span class="cr-dn"><span class="cr-dir" title="${dirTitle}">${CR.polarityDirArrow(it)}</span>${it.name}</span><span class="cr-ds">${it.states[lv - 1]}</span><span class="cr-dots">${dots}</span><span class="cr-badge ${bd.key}">${bd.label}</span></div>`;
     }).join("");
     box.querySelectorAll("button[data-item]").forEach(btn => {
       btn.onclick = () => {
         if (!crState) return;
         crState.levels[btn.dataset.item] = Number(btn.dataset.lv);
         if (!crState.directorTouched) {
-          crState.director = window.CareReport.defaultDirectorNote(crState.kind, crState.levels);
+          crState.director = window.CareReport.defaultDirectorNote(crState.kind, crState.levels, { pressure: crState.pressure });
           document.getElementById("crDirector").value = crState.director;
+        }
+        if (!crState.goalTouched) {
+          crState.goal = window.CareReport.defaultGoal(crState.kind, crState.levels);
+          document.getElementById("crGoal").value = crState.goal;
         }
         crRenderControls();
         crRequestRender();
@@ -4032,8 +4065,12 @@
       crUpdateNextHint();
     }
     if (!crState.directorTouched) {
-      crState.director = CR.defaultDirectorNote(kind, crState.levels);
+      crState.director = CR.defaultDirectorNote(kind, crState.levels, { pressure: crState.pressure });
       document.getElementById("crDirector").value = crState.director;
+    }
+    if (!crState.goalTouched) {
+      crState.goal = CR.defaultGoal(kind, crState.levels);
+      document.getElementById("crGoal").value = crState.goal;
     }
     crSyncDerived();
     crRenderControls();
@@ -4059,6 +4096,8 @@
       nextDate: st.nextDate,
       nextSub: st.nextSub,
       director: st.director,
+      goal: st.goal || "",
+      sessionNo: st.sessionNo || 1,
       sessionLabel: st.sessionLabel || "",
       prev: st.prev || null,
       first: st.first || null
@@ -4141,7 +4180,7 @@
       const file = new File([blob], crFileName(), { type: "image/png" });
       if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: "얼굴빛 케어 리포트", text: "오늘의 케어 리포트를 보내 드려요." });
+          await navigator.share({ files: [file], title: "얼굴빛 케어 리포트", text: "오늘의 케어 리포트를 보내 드려요.\n예약·안내: https://litt.ly/eolgulbit.com" });
           crSaveReportState(true);
         } catch (err) {
           if (err && err.name !== "AbortError") crToast("공유를 열지 못했어요. 이미지 저장을 눌러 주세요.", true);
@@ -4149,6 +4188,34 @@
       } else {
         crToast("카톡 공유는 폰에서 열려요. 이미지 저장을 눌러 주세요.", true);
       }
+    });
+  };
+
+  /* [v4] 문자에 함께 붙일 예약 링크 복사 */
+  function crCopyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => crCopyFallback(text));
+    }
+    return Promise.resolve(crCopyFallback(text));
+  }
+  function crCopyFallback(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  document.getElementById("crCopyLink").onclick = () => {
+    const link = "https://litt.ly/eolgulbit.com";
+    crCopyText(link).then(ok => {
+      if (ok) crToast("예약 링크를 복사했어요 · 문자에 붙여 넣어 주세요");
+      else crToast("링크를 복사하지 못했어요. 길게 눌러 복사해 주세요.", true);
     });
   };
 
@@ -4173,6 +4240,10 @@
       if (!crState) return;
       crState.pressure = btn.dataset.press;
       document.querySelectorAll("#crPressSeg button").forEach(b => b.classList.toggle("on", b === btn));
+      if (!crState.directorTouched) {
+        crState.director = window.CareReport.defaultDirectorNote(crState.kind, crState.levels, { pressure: crState.pressure });
+        document.getElementById("crDirector").value = crState.director;
+      }
       crRequestRender();
     });
   });
@@ -4189,6 +4260,7 @@
       crState.sessionNo = n;
       crState.sessionLabel = crSessionLabel(n);
       crState.sessionTouched = true;
+      crUpdateGoalLabel();
       crRequestRender();
     });
     on("crDate", "change", v => {
@@ -4228,6 +4300,7 @@
       crUpdateNextHint();
       crRequestRender();
     });
+    on("crGoal", "input", v => { crState.goal = v; crState.goalTouched = true; crRequestRender(); });
     on("crDirector", "input", v => { crState.director = v; crState.directorTouched = true; crRequestRender(); });
   })();
 

@@ -1,13 +1,13 @@
 /* ────────────────────────────────────────────────────────────
-   케어 리포트 v3 (2026-12-30) — 차팅 연동 · 사진 없는 피부/바디 리포트
+   케어 리포트 v4 (2026-12-30) — 차팅 연동 · 사진 없는 피부/바디 리포트
    · 순수 클라이언트 <canvas> 1240×1754 (A4 비율) 렌더 → PNG 저장 / 공유
-   · v3 업그레이드
-       ① 라벨·배지 100% 일치 (유분 과다, 순환감 polarity good) · 한자 혼입 0 · litt.ly/eolgulbit.com
-       ② 헤더 `N회차 리포트` 배지 + 지난 회차 대비 → 1회차 대비 누적 변화(쉬운 한국어 토큰)
-       ③ A-ONE Smart 8항목 1:1 짝 배치(수분↔유분 · 피부톤↔색소침착 · 탄력↔주름 · 모공↔피부온도)
-       ④ 바디 02 `관리 방식 · 도구` · 03 `피할 것 / 챙길 것` 분리
-       ⑤ 04 `핵심 홈케어 가이드` 3줄(큰 글씨) + 다음 추천 관리일 · QR 카드
-       ⑥ 원장 한마디 자동 문구 — 집중 항목 최대 2개 함께 언급
+   · v4 업그레이드 (4개 AI 만장일치 TOP 3 반영)
+       ① 상단 `1회차 → 오늘` 비교 블록(연도 포함 날짜 · 핵심 3항목 state→state) + `다음 5회 목표` 1줄
+          (1회차는 `첫 맞춤 기준점 기록` 1줄, 기록 없으면 추정 금지 · 10회차는 `10회차 누적 정리` 라벨)
+       ② 항목별 방향 표시(↑ 높을수록 양호 / ↓ 낮을수록 양호) · 배지 `양호 / 보통 / 관리 중점` 통일
+          · 유분 과다 시 장벽 크림 이유 1줄 · 바디 압 강도 안내 · 원장 한마디 4단 2문장
+       ③ 48시간 기준 통일 · `기기 · 마스크` 라벨 · 아로마 쉬운 표기 · 효능 단정 표현 0건 · 물 1L~1.5L 통일
+          · 작은 글씨 소폭 확대 · 모달에 예약 링크 복사 버튼
    · 디자인: 버건디 #5B1924 · 네이비 #1E2A47 · 골드 #B89658 · 세이지 #3D5A50
    ──────────────────────────────────────────────────────────── */
 (function () {
@@ -30,12 +30,14 @@
   const FONT_SERIF = "NotoSerifKR, 'Noto Serif KR', 'Noto Serif CJK KR', serif";
   const FONT_CORM = "Cormorant, Georgia, 'Times New Roman', serif";
 
-  /* ── 상태 배지 3단계 (좋음 · 보통 · 집중) ─────────────────── */
+  /* ── 상태 배지 3단계 (양호 · 보통 · 관리 중점) ─────────────── */
   const BADGE = {
-    good: { label: '좋음', bg: '#E7EEE9', fg: '#3D5A50', border: '#C3D5CB' },
+    good: { label: '양호', bg: '#E7EEE9', fg: '#3D5A50', border: '#C3D5CB' },
     mid: { label: '보통', bg: '#F1ECE3', fg: '#73685C', border: '#DED4C3' },
-    focus: { label: '집중', bg: '#5B1924', fg: '#FDF8EE', border: '#5B1924' }
+    focus: { label: '관리 중점', bg: '#5B1924', fg: '#FDF8EE', border: '#5B1924' }
   };
+  /* 아로마 영문 코드 → 고객이 바로 읽는 한 단어 설명 */
+  const BLEND_WORD = { BALANCE: '밸런싱', ENERGY: '활력', RELAX: '이완', LOVE: '릴랙싱', PURIFY: '정화', FOCUS: '리프레시', HARMONY: '조화' };
 
   const ASSET_BASE = './assets/care-report/';
   const ICON_FILES = ['m1_dry', 'm_oil', 'm3_cheek', 'm_itch', 'm2_flake', 'lift', 'm_pore', 'm4_neck',
@@ -73,7 +75,7 @@
       ],
       s4Title: '핵심 홈케어 가이드', s4En: 'HOME CARE',
       s4Sub: '오늘 확인한 피부 포인트를 집에서 가볍게 이어가세요.',
-      s4Rows: ['미온수 · 약산성 클렌징', '충분한 보습 · 장벽 크림', '자외선 차단 · 물 1.5L']
+      s4Rows: ['미온수 · 약산성 클렌징', '충분한 보습 · 장벽 크림', '자외선 차단 · 미온수 1L~1.5L']
     },
     body: {
       ebType: '체형빛 케어',
@@ -92,14 +94,14 @@
       ],
       s2Title: '오늘의 수기관리 & 아로마 레시피', s2En: 'RECIPE',
       s3Title: '관리 후 48시간 주의사항',
-      s3Note: '뻐근함이 1~2일 이어질 수 있어요. 물을 자주 마시고,\n불편함이 크면 바로 알려 주세요.',
+      s3Note: '뻐근함이 48시간 정도 이어질 수 있어요.\n미온수를 자주 마시고, 불편하면 바로 알려 주세요.',
       s3Groups: [
-        { label: '피할 것', tone: 'avoid', items: ['과음 · 찬 음료 자제', '무리한 운동은 하루 쉬기'] },
-        { label: '챙길 것', tone: 'keep', items: ['미온수 충분히 마시기', '충분한 수면 취하기'] }
+        { label: '피할 것', tone: 'avoid', items: ['과음 · 찬 음료는 피하기', '무리한 운동은 48시간 쉬기'] },
+        { label: '챙길 것', tone: 'keep', items: ['미온수 자주 마시기', '충분한 수면 취하기'] }
       ],
       s4Title: '핵심 홈케어 가이드', s4En: 'HOME CARE',
       s4Sub: '오늘 확인한 바디 포인트를 집에서 가볍게 이어가세요.',
-      s4Rows: ['따뜻한 물 1L 이상 마시기', '어깨 · 목 5분 스트레칭', '다리 올리기 · 일찍 눕기']
+      s4Rows: ['미온수 충분히 마시기 (1L~1.5L)', '어깨 · 목 5분 스트레칭', '다리 올리기 · 일찍 눕기']
     }
   };
 
@@ -160,13 +162,24 @@
     const s = String(raw || '').trim();
     if (!s) return '';
     return s.split(/\s*,\s*/).map(part => {
-      const m = part.match(/^\d+\s*번\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)\s*\(([^·()]+)·\s*([^()]+)\)\s*$/);
-      if (m) return m[3].replace(/\+/g, ' · ').trim() + ' (' + m[2].trim() + ' 블렌딩)';
-      return part.trim();
+      /* 예: `4번 Heart(LOVE·로즈+일랑일랑)` → `로즈 · 일랑일랑 (릴랙싱)` — 영문 내부 코드명 대신 쉬운 한 단어 */
+      const m = part.match(/^\d+\s*번\s*[A-Za-z]+(?:\s+[A-Za-z]+)*\s*\(([A-Za-z]+)\s*[·.]\s*([^()]+)\)\s*$/);
+      if (m) {
+        const easy = BLEND_WORD[String(m[1]).toUpperCase()];
+        const names = m[2].replace(/\+/g, ' · ').trim();
+        return easy ? names + ' (' + easy + ')' : names;
+      }
+      return part.trim().replace(/\s*블렌딩\s*/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
     }).filter(Boolean).join(' / ');
   }
   function splitSeq(s) {
     return String(s || '').split(/→|->|,|\n|\//).map(x => x.trim()).filter(Boolean);
+  }
+  /* 2026.10.01 — 연도 포함 날짜 표기 (비교 블록용) */
+  function fmtDotDate(ds) {
+    const d = parseDs(ds);
+    if (!d) return '';
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
   }
 
   /* ── 상태 배지 (polarity 기준) ─────────────────────────── */
@@ -177,33 +190,41 @@
     const positive = good ? l >= 4 : l <= 2;
     return positive ? { key: 'good', label: BADGE.good.label } : { key: 'focus', label: BADGE.focus.label };
   }
+  /* 항목별 방향 표시 — good: ↑ 높을수록 양호 / warn: ↓ 낮을수록 양호 */
+  function polarityDirText(it) {
+    return it && it.polarity === 'good' ? '↑ 높을수록 양호' : '↓ 낮을수록 양호';
+  }
+  function polarityDirArrow(it) {
+    return it && it.polarity === 'good' ? '↑' : '↓';
+  }
 
-  /* ── 지난 회차 대비 (같은 종류의 직전 기록만) ──────────── */
-  function buildCompare(kind, curLevels, prev) {
-    if (!prev || !prev.levels) return null;
-    if (prev.kind && prev.kind !== kind) return null;
+  /* ── `1회차 → 오늘` 비교 (실제 저장된 1회차 기록만 — 추정 금지) ──
+     · 핵심 최대 3항목: 개선 큰 순 → 변화 없음 → 나머지 (동률은 A-ONE 순번)
+     · 변화가 없는 항목도 그대로 보여 준다 */
+  function buildCompare(kind, curLevels, first) {
+    if (!first || !first.levels) return null;
     const K = KINDS[kind === 'body' ? 'body' : 'skin'];
     const cur = curLevels || {};
-    const out = [];
+    const rows = [];
     K.items.forEach((it, idx) => {
-      const p = Number(prev.levels[it.id]), c = Number(cur[it.id]);
-      if (!(p >= 1 && p <= 5) || !(c >= 1 && c <= 5) || p === c) return;
-      const delta = c - p;
+      const f = Number(first.levels[it.id]), c = Number(cur[it.id]);
+      if (!(f >= 1 && f <= 5) || !(c >= 1 && c <= 5)) return;
+      const delta = c - f;
       const improved = it.polarity === 'good' ? delta > 0 : delta < 0;
-      out.push({
-        id: it.id, name: it.name, from: p, to: c, delta,
-        arrow: delta > 0 ? '↑' : '↓', improved, mag: Math.abs(delta), idx,
-        /* 화살표 대신 쉬운 한국어 — 개선: good=좋아짐 / warn=완화 · 관리 필요=관리 필요 */
-        word: improved ? (it.polarity === 'good' ? '좋아짐' : '완화') : '관리 필요'
+      rows.push({
+        id: it.id, name: it.name, from: f, to: c, delta, mag: Math.abs(delta), improved,
+        fromState: it.states[f - 1], toState: it.states[c - 1],
+        ord: it.ord != null ? it.ord : idx + 1, idx
       });
     });
-    const ordOf = i => { const it = K.items[i]; return it && it.ord != null ? it.ord : i; };
-    out.sort((a, b) => {
-      if (a.improved !== b.improved) return a.improved ? -1 : 1;
+    if (!rows.length) return null;
+    const rank = r => (r.improved ? 0 : (r.delta === 0 ? 1 : 2));
+    rows.sort((a, b) => {
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
       if (b.mag !== a.mag) return b.mag - a.mag;
-      return ordOf(a.idx) - ordOf(b.idx);
+      return a.ord - b.ord;
     });
-    return { date: prev.date || '', items: out.slice(0, 3), changed: out.length };
+    return { date: first.date || '', kind: first.kind || kind, items: rows.slice(0, 3), total: rows.length };
   }
 
   /* ── 01 상태 자동값 (차팅 태그 반영) ──────────────────── */
@@ -239,23 +260,35 @@
     const aroma = formatAroma(src.aroma);
     const noteLine = String(src.note || '').split('\n').map(s => s.trim()).filter(Boolean)[0] || '';
     const seq = splitSeq(src.careDetail);
+    const lv = src.levels || {};
     if (kind === 'skin') {
       const hand = seq.filter(x => /데콜테|수기|림프|스톤|두피/.test(x));
       const base = seq.filter(x => /스티머|히팅|앰플|크라이오|초음파|팩/.test(x));
+      /* `데콜테 · 페이스수기 중심 수기 정돈` → `데콜테 · 페이스 수기 정돈` (단어 중복 제거) */
+      const handClean = hand.map(x => String(x).replace(/수기/g, ' 수기').replace(/\s+/g, ' ').trim());
+      const handJoin = handClean.join(' · ');
+      const handVal = hand.length
+        ? (/수기/.test(handJoin) ? handJoin + ' 정돈' : handJoin + ' 중심 수기 정돈')
+        : '볼 · 턱선 중심 부드러운 수기 정돈';
+      /* 유분 과다 시 장벽 크림을 권하는 이유 1줄 */
+      const oilHigh = Number(lv.oil) >= 4;
+      const memoRow = { k: '마무리 메모', v: noteLine || '장벽 크림 충분히 · 각질 제거는 쉬어요' };
+      if (oilHigh) memoRow.sub = '유분 과다 → 수분·장벽 보호를 위해 얇게 보습';
       return [
         { k: '클렌징', v: '미온수 · 약산성 클렌저로 부드럽게' },
-        { k: '아로마', v: aroma || '라벤더 · 베르가못 (진정 블렌딩)' },
-        { k: '수기관리', v: hand.length ? hand.join(' · ') + ' 중심 수기 정돈' : '볼 · 턱선 중심 부드러운 수기 정돈' },
-        { k: '베이스/마스크', v: base.length ? base.join(' · ') : '세라마이드 앰플 + 수분 마스크 15분' },
-        { k: '마무리 메모', v: noteLine || '장벽 크림 듬뿍 · 각질 제거는 쉬어요' }
+        { k: '아로마', v: aroma || '라벤더 · 베르가못 (이완)' },
+        { k: '수기관리', v: handVal },
+        { k: '기기 · 마스크', v: base.length ? base.join(' · ') : '세라마이드 앰플 + 수분 마스크 15분' },
+        memoRow
       ];
     }
     const tags = String(src.skin || '');
     const parts = [];
     const add = t => { if (t && !parts.includes(t)) parts.push(t); };
+    const seqHasLymph = seq.some(x => /림프/.test(x));
     if (/승모근/.test(tags)) add('목 · 어깨 · 승모근');
     if (/부기/.test(tags)) add('하체 부기');
-    if (/림프/.test(tags)) add('림프 순환');
+    if (/림프/.test(tags) && !seqHasLymph) add('림프 순환');
     seq.slice(0, 2).forEach(x => add(x));
     if (!parts.length) {
       const p = String(src.program || '');
@@ -266,30 +299,70 @@
       else add('목 · 어깨 · 견갑골 주변');
     }
     return [
-      { k: '오늘의 아로마', v: aroma || '로즈마리 · 일랑일랑 (순환 블렌딩)' },
+      { k: '오늘의 아로마', v: aroma || '로즈마리 · 페퍼민트 (리프레시)' },
       { k: '관리 방식 · 도구', v: parts.join(' · ') },
-      { k: '압 강도', seg: ['약', '중', '강'], segOn: src.pressure || '중' },
+      { k: '압 강도', seg: ['약', '중', '강'], segOn: src.pressure || '중', sub: '약: 순환 중심 · 강: 뭉친 부위 중심' },
       { k: '온열 · 마무리 메모', v: noteLine || '온열 아이백 후 따뜻한 수건으로 마무리' }
     ];
   }
 
-  function defaultDirectorNote(kind, levels) {
-    const K = KINDS[kind];
+  /* ── 고민/관리 중점 항목 고르기 (관리 중점 배지 우선, 없으면 최상위 1개) ── */
+  function pickFocus(kind, levels) {
+    const K = KINDS[kind === 'body' ? 'body' : 'skin'];
     const lv = {};
     const scored = K.items.map((it, idx) => {
       const l = clampLv((levels || {})[it.id] || it.base);
       lv[it.id] = l;
-      return { it, sc: it.polarity === 'good' ? (6 - l) : l, ord: it.ord != null ? it.ord : idx + 1 };
+      return { it, l, sc: it.polarity === 'good' ? (6 - l) : l, ord: it.ord != null ? it.ord : idx + 1 };
     });
-    // 집중 배지 항목이 2개 이상이면 상위 최대 2개를 함께 언급 (1개면 1개만)
     const byScore = (a, b) => b.sc - a.sc || a.ord - b.ord;
     const focus = scored.filter(s => badgeOf(s.it, lv[s.it.id]).key === 'focus').sort(byScore);
-    const picks = (focus.length ? focus.slice(0, 2) : scored.slice().sort(byScore).slice(0, 1)).map(s => s.it.name);
-    const names = picks.join('·');
+    const picks = focus.length ? focus.slice(0, 2) : scored.slice().sort(byScore).slice(0, 1);
+    return { picks, lv };
+  }
+
+  /* ── `다음 5회 목표` 자동값 — 관리 중점 항목 기반 간결 생성 ── */
+  function defaultGoal(kind, levels) {
+    return pickFocus(kind, levels).picks.map(s => s.it.name).join(' · ');
+  }
+
+  /* ── 원장 한마디 자동 문구 ──
+     구조: 고민/관리 중점 → 오늘 상태 → 관리 이유 → 다음 계획 (자연스러운 2문장) */
+  const SKIN_REASON = {
+    moist: '수분이 부족하면 각질이 들뜨기 쉬워 보습을 충분히 채워 주는 데 집중했고',
+    oil: '피지가 많을 땐 장벽 보호가 먼저라 수분·보습 중심으로 관리했고',
+    pore: '모공은 유분·탄력을 함께 볼 때 변화가 잘 보여 수분·탄력 수기를 함께 했고',
+    firm: '탄력은 수분과 함께 볼 때 변화가 잘 보여 보습·탄력 수기를 함께 했고',
+    wrinkle: '잔주름은 건조함이 더해지면 눈에 띄기 쉬워 보습을 충분히 채워 주는 데 집중했고',
+    tone: '피부톤은 진정과 보습을 함께 챙길 때 변화가 잘 보여 자극을 줄여 관리했고',
+    pigment: '색소침착은 자외선 차단과 보습을 함께 챙길 때 변화가 잘 보여 진정·보습 위주로 관리했고',
+    temp: '열감이 있을 땐 자극을 줄이고 진정부터 챙기는 게 좋아 진정 중심으로 관리했고'
+  };
+  const BODY_REASON = {
+    neck: '목·어깨 긴장은 그대로 두면 등까지 굳기 쉬워',
+    back: '등·견갑 결림은 자세와 함께 풀어 줄 때 편안해지기 쉬워',
+    trap: '승모근 뭉침은 목·어깨 긴장과 함께 풀어야 편해져서',
+    leg: '하체 부종은 순환과 함께 풀어 줄 때 가벼워짐을 체감하기 쉬워',
+    fatigue: '피로가 쌓이면 근육이 뭉치기 쉬워',
+    circ: '순환이 느리면 붓기와 피로가 쌓이기 쉬워'
+  };
+  function defaultDirectorNote(kind, levels, opts) {
+    opts = opts || {};
+    const { picks, lv } = pickFocus(kind, levels);
+    const names = picks.map(s => s.it.name).join('·');
+    const states = picks.map(s => s.it.name + '(' + s.it.states[lv[s.it.id] - 1] + ')').join('·');
+    const firstId = picks[0].it.id;
+    const head = '고민이신 ' + names + ' 항목을 중심으로 살펴보니 ' + states + ' 상태였어요.';
     if (kind === 'skin') {
-      return '오늘은 ' + names + ' 항목이 가장 두드러졌어요. 이번 주는 각질 제거를 쉬고 보습을 충분히 올려 주세요. 다음 방문 때 한 번 더 함께 살펴볼게요.';
+      const reason = SKIN_REASON[firstId] || '수분과 장벽을 함께 챙기는 게 좋아 보습 중심으로 관리했고';
+      return head + ' ' + reason + ', 48시간은 각질 제거를 쉬며 다음 방문 때 ' + names + ' 변화를 함께 살펴볼게요.';
     }
-    return '오늘은 ' + names + ' 항목이 가장 두드러졌어요. 이번 주는 따뜻한 물을 자주 마시고 자기 전 스트레칭 5분만 해 주세요. 다음 방문 때 한 번 더 부드럽게 풀어 드릴게요.';
+    const p = opts.pressure || '중';
+    const method = p === '강'
+      ? '림프 순환은 부드럽게, 뭉친 부위는 압을 높여 풀어 드렸고'
+      : (p === '약' ? '부드러운 압으로 순환을 천천히 도와드렸고' : '결리는 부위를 중심으로 편안한 압으로 풀어 드렸고');
+    const reason = BODY_REASON[firstId] || '뭉친 부위를 중심으로 풀어 드렸고';
+    return head + ' ' + reason + ' ' + method + ', 다음 방문 때 ' + names + ' 변화를 함께 살펴볼게요.';
   }
 
   /* ── 캔버스 드로잉 헬퍼 ──────────────────────────────── */
@@ -493,29 +566,31 @@
     /* ═══════════ A. 헤더 치수 ═══════════ */
     const hdrTop = X(1.4);
     const rel = {};
-    rel.brandTop = X(4.6); rel.brandH = X(10.6);
-    rel.titleTop = rel.brandTop + rel.brandH + X(2.0);
+    rel.brandTop = X(4.0); rel.brandH = X(10.2);
+    rel.titleTop = rel.brandTop + rel.brandH + X(1.6);
     rel.titleH = F(29) * 1.1;
-    rel.subTop = rel.titleTop + rel.titleH + X(1.0);
+    rel.subTop = rel.titleTop + rel.titleH + X(0.8);
     rel.subH = F(8.8) * 1.26;
-    rel.infoTop = rel.subTop + rel.subH + X(2.2);
-    rel.infoBorder = X(0.28); rel.infoPadTop = X(1.8);
+    rel.infoTop = rel.subTop + rel.subH + X(1.8);
+    rel.infoBorder = X(0.28); rel.infoPadTop = X(1.6);
     rel.infoCTop = rel.infoTop + rel.infoBorder + rel.infoPadTop;
     rel.labelH = F(7.9);
-    rel.valGap = X(0.85);
+    rel.valGap = X(0.8);
     rel.valTop = rel.infoCTop + rel.labelH + rel.valGap;
     rel.valH = F(12.8);
     rel.infoBottom = rel.valTop + rel.valH;
-    rel.infoPadBottom = X(3.3);
+    rel.infoPadBottom = X(2.8);
     rel.headerH = rel.infoBottom + rel.infoPadBottom;
     const hdrBottom = hdrTop + rel.headerH;
 
-    /* ═══════════ B. 회차 비교 요약 바 (지난 회차 대비 + 1회차 대비 누적) ═══════════ */
-    const cmp = m.prev ? buildCompare(kind, levels, m.prev) : null;
-    const hasCum = !!(m.first && m.prev && m.first.date && String(m.first.date) !== String(m.prev.date));
-    const cmpCum = hasCum ? buildCompare(kind, levels, m.first) : null;
-    const cmpRows = cmp ? (hasCum ? 2 : 1) : 1;
-    const cmpGapT = X(2.6), cmpH = cmpRows === 2 ? X(14.4) : X(9.2);
+    /* ═══════════ B. `1회차 → 오늘` 비교 블록 + `다음 5회 목표` (실제 1회차 기록이 있을 때만) ═══════════ */
+    const firstRec = (m.first && m.first.levels && m.first.date && String(m.first.date) < String(m.date)) ? m.first : null;
+    const cmp = firstRec ? buildCompare(kind, levels, firstRec) : null;
+    const hasFirst = !!cmp;
+    const goalTxt = String(m.goal || '').trim() || defaultGoal(kind, levels);
+    const goalLabel = Number(m.sessionNo) === 10 ? '10회차 누적 정리' : '다음 5회 목표';
+    const cmpRows = hasFirst ? 2 : 1;
+    const cmpGapT = X(2.4), cmpH = hasFirst ? X(15.4) : X(8.8);
     const cmpTop = hdrBottom + cmpGapT;
     const afterCmp = cmpTop + cmpH;
 
@@ -528,7 +603,7 @@
     const tileH = X(12.55), rowGap = X(1.7);
     const nRows = Math.ceil(K.items.length / per);
     const tilesTotal = tileH * nRows + rowGap * (nRows - 1);
-    const footH = F(8.4) * 1.25;
+    const footH = F(8.8) * 1.25;
     const s1H = padTop5 + SEC_HEAD_H + tilesTotal + X(1.2) + footH + padBot5;
 
     /* ═══════════ D. 02 · 03 치수 ═══════════ */
@@ -540,29 +615,33 @@
     const padTop23 = X(3.8), padBot23 = X(3.2);
 
     const recipe = buildRecipe(kind, m);
-    const kvLineH = F(11.8) * 1.2;
-    const segH = X(6.4);
-    const kvPadY = X(1.2);
-    function kvRowH(row) { return kvPadY * 2 + (row.seg ? segH : kvLineH) + bw; }
+    const kvLineH = F(12.2) * 1.2;
+    const subLineH = F(8.2) * 1.34;
+    const segH = X(6.6);
+    const kvPadY = X(1.05);
+    function kvRowH(row) {
+      const mainH = row.seg ? segH : kvLineH;
+      return kvPadY * 2 + mainH + (row.sub ? subLineH : 0) + bw;
+    }
     let kvsH = 0;
     recipe.forEach((row, i) => { kvsH += kvRowH(row) - (i === recipe.length - 1 ? bw : 0); });
     const c2H = padTop23 + SEC_HEAD_H + kvsH + padBot23;
 
-    // 03 주의사항 — 11.0pt 우선, 한 줄에 안 들어가면 10.2pt까지 줄여 1줄, 그래도 안 되면 2줄
+    // 03 주의사항 — 11.4pt 우선, 한 줄에 안 들어가면 10.6pt까지 줄여 1줄, 그래도 안 되면 2줄
     const avIconD = X(4.2), avGap = X(2.0);
     const avTextW = c3CW - avIconD - avGap;
-    const avLineH = F(10.9) * 1.32;
-    const avPadY = X(0.75);
+    const avLineH = F(11.4) * 1.32;
+    const avPadY = X(0.55);
     function avLayout(txt) {
-      const tryPts = [10.9, 10.2];
+      const tryPts = [11.4, 10.6];
       for (const pt of tryPts) {
         ctx.font = '600 ' + F(pt).toFixed(2) + 'px ' + FONT_SANS;
         if (ctx.measureText(txt).width <= avTextW) return { pt: pt, lines: [txt] };
       }
-      ctx.font = '600 ' + F(10.9).toFixed(2) + 'px ' + FONT_SANS;
-      return { pt: 10.9, lines: wrapLines(ctx, txt, avTextW, 2) };
+      ctx.font = '600 ' + F(11.4).toFixed(2) + 'px ' + FONT_SANS;
+      return { pt: 11.4, lines: wrapLines(ctx, txt, avTextW, 2) };
     }
-    const avGrpH = X(5.3);
+    const avGrpH = X(5.1);
     const avParts = [];
     if (K.s3Groups) {
       // 바디: `피할 것` / `챙길 것` 소구분
@@ -580,8 +659,8 @@
       });
     }
     let avH = 0; avParts.forEach(r => { avH += r.h; });
-    const notePad = X(1.6), noteLineH = F(8.4) * 1.45;
-    ctx.font = '400 ' + F(8.4).toFixed(2) + 'px ' + FONT_SANS;
+    const notePad = X(1.5), noteLineH = F(8.9) * 1.42;
+    ctx.font = '400 ' + F(8.9).toFixed(2) + 'px ' + FONT_SANS;
     const avNoteLines = [];
     String(K.s3Note || '').split('\n').forEach(part => {
       const ls = wrapLines(ctx, part, c3CW - 2 * (notePad + bw), Math.max(1, 3 - avNoteLines.length));
@@ -596,11 +675,11 @@
     const qrcW = X(68);
     const guideW = cardW - padL4 - padR4 - qrcW - X(3.6);
     const s4CX = cardX + padL4, s4CW = guideW;
-    const row4H = X(9.3);
+    const row4H = X(9.1);
     const guideH = row4H * K.s4Rows.length;
     // QR 카드 (가로형: 왼쪽 QR · 오른쪽 다음 추천일)
     const qPad = X(2.8), qrSize = X(19.4), qGap = X(2.3);
-    const qlH = F(7.6), qdH = F(15.6), qsH = F(8.4), quH = F(8.6), qcH = F(7.8);
+    const qlH = F(8.0), qdH = F(15.6), qsH = F(8.8), quH = F(9.0), qcH = F(8.2);
     const qTextStackH = qlH + X(0.7) + qdH + X(0.5) + qsH + X(0.7) + quH + X(0.3) + qcH;
     const qrcH = 2 * qPad + Math.max(qrSize, qTextStackH);
     const s4BodyH = Math.max(guideH, qrcH);
@@ -641,7 +720,7 @@
     const noteH = nPadT + noteContentH + nPadB + 2 * bw;
 
     /* ═══════════ G. 세로 배치 (남는 여백은 간격으로 고르게) ═══════════ */
-    const gapBase = [X(3.0), X(3.0), X(3.0), X(2.8)];
+    const gapBase = [X(2.8), X(2.8), X(2.8), X(2.6)];
     let fixedBottom = afterCmp + s1H + row23H + s4H + noteH + gapBase.reduce((a, b) => a + b, 0);
     let slack = FOOTER_LIMIT - fixedBottom;
     let extra = Math.max(0, Math.min(X(3.6), (slack - X(1.2)) / 4));
@@ -737,48 +816,58 @@
     g.addColorStop(0, '#8F7038'); g.addColorStop(0.30, '#E2C892'); g.addColorStop(0.70, '#B89658'); g.addColorStop(1, '#8F7038');
     ctx.fillStyle = g; ctx.fillRect(0, hdrBottom, W, X(0.4));
 
-    /* ═══════════ 그리기: 회차 비교 요약 바 (지난 회차 대비 · 1회차 대비 누적) ═══════════ */
+    /* ═══════════ 그리기: `1회차 → 오늘` 비교 블록 + `다음 5회 목표` ═══════════ */
     drawCard(cardX, cmpTop, cardW, cmpH, C.white, C.tileBorder, 3);
-    function drawCmpRow(cy, label, labelCol, dateTxt, cmpObj, emptyMsg, emptyCol, emptyW) {
-      const padR = cardX + cardW - bw - X(4.2);
-      let cx = cardX + bw + X(4.0);
-      cx += text(ctx, label, cx, cy, { w: 600, pt: 9.4, color: labelCol, ls: 0.02 }) + X(1.4);
-      if (dateTxt) cx += text(ctx, '(' + dateTxt + ')', cx, cy, { w: 500, pt: 9.0, color: C.muted }) + X(2.6);
-      else cx += X(1.0);
-      // 골드 세로선
-      ctx.strokeStyle = '#D8C7A6'; ctx.lineWidth = X(0.28);
-      ctx.beginPath(); ctx.moveTo(cx, cy - X(1.7)); ctx.lineTo(cx, cy + X(1.7)); ctx.stroke();
-      cx += X(3.0);
-      if (!cmpObj || !cmpObj.items.length) {
-        fitText(ctx, emptyMsg, cx, cy, padR - cx, { w: emptyW || 600, pt: 10.4, color: emptyCol || C.navy, minPt: 8.6 });
-        return;
-      }
-      let done = false;
-      cmpObj.items.forEach((t, i) => {
-        if (done) return;
-        const col = t.improved ? C.sage : C.warmGray;
-        const str = t.name + ' ' + t.word;
-        const dotW = i > 0 ? X(3.7) + text(ctx, '·', 0, 0, { w: 600, pt: 10.6, measureOnly: true }) : 0;
-        const tw = text(ctx, str, 0, 0, { w: 600, pt: 10.6, measureOnly: true });
-        if (cx + dotW + tw > padR) {
-          if (i === 0) fitText(ctx, str, cx, cy, padR - cx, { w: 600, pt: 10.6, color: col, minPt: 8.4 });
-          done = true;
-          return;
-        }
-        if (i > 0) cx += text(ctx, '·', cx, cy, { w: 600, pt: 10.6, color: '#C9B38B' }) + X(2.6);
-        cx += text(ctx, str, cx, cy, { w: 600, pt: 10.6, color: col }) + X(1.1);
-      });
+    const cLeft = cardX + bw + X(4.2), cRight = cardX + cardW - bw - X(4.2);
+    // 목표 알약(오른쪽) — 폭·높이 계산
+    const goalH = X(6.2), goalPadX = X(3.4);
+    const goalLabelW = text(ctx, goalLabel, 0, 0, { w: 700, pt: 9.6, measureOnly: true });
+    const goalValW = text(ctx, goalTxt, 0, 0, { w: 700, pt: 10.8, measureOnly: true });
+    const goalDotGap = X(2.6);
+    const goalW = goalPadX * 2 + goalLabelW + goalDotGap + X(1.2) + goalValW;
+    const goalX = cRight - goalW;
+    function drawGoalPill(cy) {
+      const gy = cy - goalH / 2;
+      rr(ctx, goalX, gy, goalW, goalH, goalH / 2);
+      ctx.fillStyle = '#F8F1E3'; ctx.fill();
+      ctx.strokeStyle = '#E3D4B8'; ctx.lineWidth = X(0.28); ctx.stroke();
+      let gx = goalX + goalPadX;
+      gx += text(ctx, goalLabel, gx, cy + X(0.02), { w: 700, pt: 9.6, color: C.burg }) + goalDotGap;
+      ctx.save(); ctx.translate(gx, cy); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#C2A26A'; ctx.fillRect(-X(0.55), -X(0.55), X(1.1), X(1.1)); ctx.restore();
+      gx += X(1.2) + goalDotGap;
+      text(ctx, goalTxt, gx, cy + X(0.02), { w: 700, pt: 10.8, color: C.navy });
     }
-    if (cmpRows === 2) {
-      drawCmpRow(cmpTop + X(3.85), '지난 회차 대비', C.burg, fmtShortDate(m.prev.date, m.date), cmp, '큰 변화 없이 안정적으로 유지됐어요', C.navy, 600);
-      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#EDE3D2'; ctx.lineWidth = bw;
-      ctx.beginPath(); ctx.moveTo(cardX + bw + X(4.0), cmpTop + X(7.2)); ctx.lineTo(cardX + cardW - bw - X(4.0), cmpTop + X(7.2)); ctx.stroke();
-      ctx.restore();
-      drawCmpRow(cmpTop + X(10.55), '1회차 대비 누적', C.sage, (cmpCum && cmpCum.date) ? fmtShortDate(cmpCum.date, m.date) : '', cmpCum, '1회차와 비슷하게 안정적으로 유지되고 있어요', C.sage, 600);
-    } else if (cmp) {
-      drawCmpRow(cmpTop + cmpH / 2, '지난 회차 대비', C.burg, fmtShortDate(m.prev.date, m.date), cmp, '큰 변화 없이 안정적으로 유지됐어요', C.navy, 600);
+    const rowAy = cmpTop + X(4.5);
+    if (hasFirst) {
+      let ax = cLeft;
+      ax += text(ctx, '1회차 → 오늘', ax, rowAy, { w: 700, pt: 10.8, color: C.burg }) + X(3.2);
+      ax += text(ctx, fmtDotDate(m.first.date) + ' → ' + fmtDotDate(m.date), ax, rowAy, { w: 500, pt: 9.9, color: C.muted });
+      drawGoalPill(rowAy);
+      // 행 B: 핵심 3항목 (항목명 · 1회차 상태 → 오늘 상태)
+      const rowBy = cmpTop + X(11.0);
+      const gridX = cLeft, gridW = cRight - cLeft, colW = gridW / 3;
+      cmp.items.forEach((t, i) => {
+        const x0 = gridX + colW * i;
+        if (i > 0) {
+          ctx.strokeStyle = '#EDE3D2'; ctx.lineWidth = bw;
+          ctx.beginPath(); ctx.moveTo(x0, rowBy - X(2.4)); ctx.lineTo(x0, rowBy + X(2.4)); ctx.stroke();
+        }
+        let cx = x0 + (i > 0 ? X(2.6) : 0);
+        const colEnd = x0 + colW - X(1.6);
+        cx += text(ctx, t.name, cx, rowBy, { w: 700, pt: 10.2, color: C.navy }) + X(2.2);
+        cx += text(ctx, t.fromState, cx, rowBy, { w: 500, pt: 10.6, color: '#8C7B6E' }) + X(1.5);
+        cx += text(ctx, '→', cx, rowBy, { w: 600, pt: 10.2, color: '#B89658' }) + X(1.5);
+        const toCol = t.improved ? C.sage : (t.delta === 0 ? C.navy : C.warmGray);
+        fitText(ctx, t.toState, cx, rowBy, colEnd - cx, { w: 700, pt: 11.6, color: toCol, minPt: 8.8 });
+      });
     } else {
-      drawCmpRow(cmpTop + cmpH / 2, '첫 맞춤 기록', C.sage, '', null, '다음 방문부터 달라진 점을 이 자리에 한 줄로 정리해 드려요', '#6F645B', 500);
+      // 1회차: 비교 숨김 — `첫 맞춤 기준점 기록` 1줄
+      const cy = cmpTop + cmpH / 2;
+      let ax = cLeft;
+      ax += text(ctx, '첫 맞춤 기준점 기록', ax, cy, { w: 700, pt: 10.8, color: C.sage }) + X(3.2);
+      fitText(ctx, '오늘 상태를 기준점으로 남겨 두었어요', ax, cy, goalX - X(2.4) - ax, { w: 500, pt: 9.9, color: C.muted, minPt: 8 });
+      drawGoalPill(cy);
     }
 
     /* ═══════════ 그리기: 01 상태 체크 ═══════════ */
@@ -786,7 +875,11 @@
     secHead(contentX, s1Top + padTop5, contentW, '01', K.s1Title, K.s1En, K.s1Sub ? { subLabel: K.s1Sub } : null);
     const tilesTop = s1Top + padTop5 + SEC_HEAD_H;
     const tints = { rose: C.tileRose, gold: C.tileGold, navy: C.tileNavy };
-    const BADGE_W = X(11.8), BADGE_H = X(4.8);
+    const BADGE_H = X(4.9), BADGE_PT = 8.4;
+    function badgeWidth(label) {
+      ctx.font = '600 ' + F(BADGE_PT).toFixed(2) + 'px ' + FONT_SANS;
+      return Math.max(X(11.2), ctx.measureText(label).width + X(4.2));
+    }
     K.items.forEach((it, idx) => {
       const r = Math.floor(idx / per), c = idx % per;
       const tx = contentX + c * (tileW + colGap);
@@ -811,7 +904,7 @@
       const bTop = ty + (tileH - blockH) / 2;
       const cy1 = bTop + line1H / 2;
       const stWord = it.states[lv - 1];
-      const stW = text(ctx, stWord, tR, cy1, { w: 500, pt: 9.4, color: '#9A7A40', align: 'right' });
+      const stW = text(ctx, stWord, tR, cy1, { w: 500, pt: 9.8, color: '#9A7A40', align: 'right' });
       let namePt = 12.6;
       const nameAvail = (tR - tX) - stW - X(1.6);
       ctx.font = '600 ' + F(namePt).toFixed(2) + 'px ' + FONT_SANS;
@@ -827,20 +920,24 @@
         ctx.beginPath(); ctx.arc(cx, cy2, dotD / 2, 0, Math.PI * 2);
         ctx.fillStyle = j < lv ? C.burg : '#E9E0D2'; ctx.fill();
       }
-      const bxr = tR - BADGE_W, byr = cy2 - BADGE_H / 2;
       const bdC = BADGE[bd.key];
-      rr(ctx, bxr, byr, BADGE_W, BADGE_H, BADGE_H / 2);
+      const bdW = badgeWidth(bd.label);
+      const bxr = tR - bdW, byr = cy2 - BADGE_H / 2;
+      rr(ctx, bxr, byr, bdW, BADGE_H, BADGE_H / 2);
       ctx.fillStyle = bdC.bg; ctx.fill();
       ctx.strokeStyle = bdC.border; ctx.lineWidth = X(0.26); ctx.stroke();
-      text(ctx, bd.label, bxr + BADGE_W / 2, cy2 + X(0.02), { w: 600, pt: 8.6, color: bdC.fg, align: 'center' });
+      text(ctx, bd.label, bxr + bdW / 2, cy2 + X(0.02), { w: 600, pt: BADGE_PT, color: bdC.fg, align: 'center' });
+      // 항목별 방향 표시 — 도트와 배지 사이에 작게
+      const dirMaxW = (bxr - X(1.4)) - (tX + 5 * dotD + 4 * dotGap + X(1.2));
+      fitText(ctx, polarityDirText(it), bxr - X(1.6), cy2 + X(0.02), dirMaxW, { w: 500, pt: 7.5, color: '#9C8E7F', align: 'right', minPt: 6.5 });
     });
     // 범례
     const fY = tilesTop + tilesTotal + X(1.2) + footH / 2;
-    const legend = [['상태 배지 기준', '#8C7B6E', 600], ['  ·  ', '#B9AC93', 400], ['좋음', C.sage, 600], [' / ', '#B9AC93', 400], ['보통', C.warmGray, 600], [' / ', '#B9AC93', 400], ['집중', C.burg, 700]];
+    const legend = [['상태 배지 기준', '#8C7B6E', 600], ['  ·  ', '#B9AC93', 400], ['양호', C.sage, 600], [' / ', '#B9AC93', 400], ['보통', C.warmGray, 600], [' / ', '#B9AC93', 400], ['관리 중점', C.burg, 700]];
     let lgW = 0;
-    legend.forEach(sg => { lgW += text(ctx, sg[0], 0, 0, { w: sg[2], pt: 8.4, measureOnly: true }); });
+    legend.forEach(sg => { lgW += text(ctx, sg[0], 0, 0, { w: sg[2], pt: 8.8, measureOnly: true }); });
     let lgX = contentX + contentW - lgW;
-    legend.forEach(sg => { lgX += text(ctx, sg[0], lgX, fY, { w: sg[2], pt: 8.4, color: sg[1] }); });
+    legend.forEach(sg => { lgX += text(ctx, sg[0], lgX, fY, { w: sg[2], pt: 8.8, color: sg[1] }); });
 
     /* ═══════════ 그리기: 02 · 03 ═══════════ */
     drawCard(cardX, row23Top, c2W, row23H, C.white, '#E8DDCB');
@@ -853,11 +950,11 @@
     let ky = row23Top + padTop23 + sec2Block + Math.max(0, (kvAvail - kvsH) / 2);
     recipe.forEach((row, i) => {
       const rh = kvRowH(row);
-      const innerH = rh - kvPadY * 2 - bw;
-      const cy = ky + kvPadY + innerH / 2;
-      text(ctx, row.k, c2CX, cy, { w: 500, pt: 9.8, color: C.muted });
+      const mainH = row.seg ? segH : kvLineH;
+      const cy = ky + kvPadY + mainH / 2;
+      text(ctx, row.k, c2CX, cy, { w: 500, pt: 10.2, color: C.muted });
       if (row.seg) {
-        const bwSeg = X(13.2), bhSeg = X(6.4), bgap = X(1.5);
+        const bwSeg = X(13.6), bhSeg = X(6.6), bgap = X(1.5);
         const totalW = row.seg.length * bwSeg + (row.seg.length - 1) * bgap;
         let sx = c2CX + c2CW - totalW;
         row.seg.forEach(sname => {
@@ -865,12 +962,16 @@
           rr(ctx, sx + bw / 2, cy - bhSeg / 2 + bw / 2, bwSeg - bw, bhSeg - bw, X(1.5));
           ctx.fillStyle = on ? C.burg : C.white; ctx.fill();
           ctx.strokeStyle = on ? C.burg : '#C9BBA6'; ctx.lineWidth = X(0.3); ctx.stroke();
-          text(ctx, sname, sx + bwSeg / 2, cy, { w: 600, pt: 9.6, color: on ? '#FBF6EC' : C.muted, align: 'center' });
+          text(ctx, sname, sx + bwSeg / 2, cy, { w: 600, pt: 10.0, color: on ? '#FBF6EC' : C.muted, align: 'center' });
           sx += bwSeg + bgap;
         });
       } else {
-        const kW = text(ctx, row.k, 0, 0, { w: 500, pt: 9.8, measureOnly: true });
-        fitText(ctx, row.v, c2CX + c2CW, cy, c2CW - kW - X(2.6), { w: 600, pt: 11.8, color: C.navy, align: 'right', minPt: 9.2 });
+        const kW = text(ctx, row.k, 0, 0, { w: 500, pt: 10.2, measureOnly: true });
+        fitText(ctx, row.v, c2CX + c2CW, cy, c2CW - kW - X(2.6), { w: 600, pt: 12.2, color: C.navy, align: 'right', minPt: 9.4 });
+      }
+      if (row.sub) {
+        const sy = ky + kvPadY + mainH + subLineH / 2;
+        fitText(ctx, row.sub, c2CX + c2CW, sy, c2CW - X(0.5), { w: 500, pt: 8.2, color: '#8A6B52', align: 'right', minPt: 7.0 });
       }
       if (i < recipe.length - 1) {
         const ly = ky + rh;
@@ -918,7 +1019,7 @@
     ctx.fillStyle = '#FFFDFB'; ctx.fill();
     ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#D3ADA5'; ctx.lineWidth = bw; ctx.stroke(); ctx.restore();
     avNoteLines.forEach((ln, li) => {
-      text(ctx, ln, c3CX + bw + notePad, ay + bw + notePad + noteLineH * (li + 0.5), { w: 400, pt: 8.4, color: '#7A5A52' });
+      text(ctx, ln, c3CX + bw + notePad, ay + bw + notePad + noteLineH * (li + 0.5), { w: 400, pt: 8.9, color: '#7A5A52' });
     });
 
     /* ═══════════ 그리기: 04 핵심 홈케어 가이드 (네이비) ═══════════ */
@@ -927,7 +1028,7 @@
     ctx.fill();
     secHead(s4CX, s4Top + padT4, s4CW, '04', K.s4Title, '', { numCol: '#D9BE90', titleCol: '#FBF6EC', lineCol: 'rgba(184,150,88,0.5)', titlePt: 15.2 });
     // 섹션 부제는 타이틀 줄 오른쪽 끝(카드 전체 폭)에 — QR 카드는 그 아래에 놓인다
-    fitText(ctx, K.s4Sub, cardX + cardW - padR4, s4Top + padT4 + SEC_CONTENT_H - F(15.2) / 2, guideW + qrcW + X(3.6), { w: 400, pt: 8.5, color: 'rgba(247,239,224,0.74)', align: 'right', minPt: 7.2 });
+    fitText(ctx, K.s4Sub, cardX + cardW - padR4, s4Top + padT4 + SEC_CONTENT_H - F(15.2) / 2, guideW + qrcW + X(3.6), { w: 400, pt: 8.8, color: 'rgba(247,239,224,0.74)', align: 'right', minPt: 7.4 });
 
     // 핵심 홈케어 3줄 (큰 글씨)
     const guideTop = s4Top + padT4 + SEC_HEAD_H;
@@ -957,16 +1058,16 @@
     }
     const qTX = qrcX + qPad + qrSize + qGap, qTW = qrcW - 2 * qPad - qrSize - qGap;
     let qy = qrcY + (qrcH - qTextStackH) / 2;
-    text(ctx, '다음 추천 관리일', qTX, qy + qlH / 2, { w: 600, pt: 7.6, color: '#9A7A40', ls: 0.14 });
+    text(ctx, '다음 추천 관리일', qTX, qy + qlH / 2, { w: 600, pt: 8.0, color: '#9A7A40', ls: 0.14 });
     qy += qlH + X(0.7);
     fitText(ctx, fmtKoreanDate(m.nextDate) || '—', qTX, qy + qdH / 2, qTW, { fam: FONT_SERIF, w: 600, pt: 15.6, color: C.navy, minPt: 10 });
     qy += qdH + X(0.5);
-    fitText(ctx, m.nextSub || '', qTX, qy + qsH / 2, qTW, { w: 500, pt: 8.4, color: '#7A6E62', minPt: 6.6 });
+    fitText(ctx, m.nextSub || '', qTX, qy + qsH / 2, qTW, { w: 500, pt: 8.8, color: '#7A6E62', minPt: 6.8 });
     qy += qsH + X(0.7);
     // URL은 선명한 산세리프(Pretendard) — Cormorant 소형에서 e가 c처럼 뭉개지지 않게
-    fitText(ctx, 'litt.ly/eolgulbit.com', qTX, qy + quH / 2, qTW, { w: 600, pt: 8.6, color: '#6F645B', minPt: 7.4 });
+    fitText(ctx, 'litt.ly/eolgulbit.com', qTX, qy + quH / 2, qTW, { w: 600, pt: 9.0, color: '#6F645B', minPt: 7.6 });
     qy += quH + X(0.3);
-    text(ctx, '찍으면 예약 · 안내 링크', qTX, qy + qcH / 2, { w: 600, pt: 7.8, color: C.navy });
+    text(ctx, '찍으면 예약 · 안내 링크', qTX, qy + qcH / 2, { w: 600, pt: 8.2, color: C.navy });
 
     /* ═══════════ 그리기: 원장 한마디 ═══════════ */
     drawCard(cardX, noteTop, cardW, noteH, C.white, '#E8DDCB');
@@ -986,7 +1087,7 @@
     /* ═══════════ 그리기: 푸터 (하단 고정) ═══════════ */
     const f1Segs = ['얼굴빛에스테틱', '전주시 덕진구 추탄로 60, 덕일빌딩 2층 202호', '하가더루벤스 아파트 맞은편', '010-7275-4649'];
     const sepD = X(1.0), sepM = X(1.9);
-    let f1Pt = 8.0;
+    let f1Pt = 8.2;
     const f1TotalW = pt => {
       ctx.font = '500 ' + F(pt).toFixed(2) + 'px ' + FONT_SANS;
       const tw = f1Segs.reduce((a, s) => a + ctx.measureText(s).width, 0);
@@ -1008,17 +1109,18 @@
       }
     });
     text(ctx, '이 리포트는 개인 관리 기록이며, 의학적 진단이나 치료를 대신하지 않습니다.', W / 2, X(293.3),
-      { w: 400, pt: 7.2, color: '#9C9184', align: 'center' });
+      { w: 400, pt: 7.4, color: '#9C9184', align: 'center' });
 
     return {
       width: W, height: H,
       metrics: {
-        kind: kind, sessionLabel: m.sessionLabel || '', hdrBottom: hdrBottom, cmpTop: cmpTop, cmpH: cmpH, cmpRows: cmpRows, hasCum: hasCum,
+        kind: kind, sessionLabel: m.sessionLabel || '', hdrBottom: hdrBottom, cmpTop: cmpTop, cmpH: cmpH, cmpRows: cmpRows, hasFirst: hasFirst,
+        hasGoal: !!goalTxt, goalLabel: goalLabel, goalTxt: goalTxt,
         s1Top: s1Top, s1H: s1H, s1Bottom: s1Top + s1H,
         row23Top: row23Top, row23H: row23H, row23Bottom: row23Top + row23H, c2H: c2H, c3H: c3H, avH: avH,
         s4Top: s4Top, s4H: s4H, s4Bottom: s4Top + s4H, guideH: guideH, guideW: guideW, qrcH: qrcH,
         noteTop: noteTop, noteH: noteH, noteBottom: noteBottom, footerLimit: FOOTER_LIMIT,
-        footerTop: X(289.3) - F(f1Pt) / 2, footerBottom: X(293.3) + F(7.2) / 2, slack: slack, extra: extra,
+        footerTop: X(289.3) - F(f1Pt) / 2, footerBottom: X(293.3) + F(7.4) / 2, slack: slack, extra: extra,
         over: noteBottom > FOOTER_LIMIT,
         cmpCount: cmp ? cmp.items.length : -1, dirPt: dirPt, dirLines: dirLines.length,
         tileH: tileH, tileW: tileW, row4H: row4H, qrcW: qrcW, c2W: c2W, c3W: c3W
@@ -1051,9 +1153,9 @@
   window.CareReport = {
     W: CR_W, H: CR_H, KINDS, ICON_FILES, BADGE,
     draw, loadAssets,
-    autoLevels, buildRecipe, defaultDirectorNote,
+    autoLevels, buildRecipe, defaultDirectorNote, defaultGoal, polarityDirText, polarityDirArrow,
     maskName, detectKind, mapPressure, formatAroma,
-    fmtDate, addDays, diffDays, fmtKoreanDate, fmtShortDate,
+    fmtDate, addDays, diffDays, fmtKoreanDate, fmtShortDate, fmtDotDate,
     badgeOf, buildCompare, clampLv
   };
 })();
