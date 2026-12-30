@@ -1826,7 +1826,7 @@
     const { bookings, customers } = loadAll();
     const getCustBalTxt = (b, compact) => {
       if (b.status === "예약마감" || (b.name||"").includes("개인일정")) return "";
-      const m = customers.find(c => (b.custNo && c.custNo === b.custNo) || (b.name && c.name === b.name));
+      const m = customers.find(c => bkBelongsToCust(b, c));
       if (!m) return "";
       let bal = Number(m.balance || 0);
       if (bal === 0 && m.share) {
@@ -2318,7 +2318,7 @@
       b3.onclick=()=>{
         document.getElementById("histTitle").textContent=c.name+"님 이력";
         const {bookings}=loadAll();
-        const myBks=bookings.filter(b=>b.name===c.name||(c.custNo&&b.custNo===c.custNo)).reverse();
+        const myBks=bookings.filter(b=>bkBelongsToCust(b,c)).reverse();
         const myProds=loadProducts().filter(p=>p.custName===c.name||(c.custNo&&p.custNo===c.custNo));
         const ledger=(c.history||[]).slice().reverse();
         const ledgerRow = x => {
@@ -3748,11 +3748,10 @@
   function crFindNextBooking(c, visitDate) {
     try {
       const { bookings } = loadAll();
-      const nm = String(c.name || "").trim();
       return bookings.filter(b => b && b.date && b.date > visitDate
         && ["취소", "예약마감", "노쇼", "시술완료"].indexOf(b.status) === -1
         && !String(b.name || "").includes("개인일정") && !String(b.name || "").includes("시간 마감")
-        && ((c.custNo && b.custNo === c.custNo) || (nm && b.name === nm)))
+        && bkBelongsToCust(b, c))
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0] || null;
     } catch (e) { return null; }
   }
@@ -3767,9 +3766,8 @@
   function crFindBookingDuration(c, visitDate, program) {
     try {
       const { bookings } = loadAll();
-      const nm = String(c.name || "").trim();
       const bk = bookings.find(b => b && b.date === visitDate
-        && ((c.custNo && b.custNo === c.custNo) || (nm && b.name === nm))
+        && bkBelongsToCust(b, c)
         && String(b.serviceName || b.service || "").includes(program));
       if (bk && Number(bk.duration) > 0) return Number(bk.duration);
     } catch (e) {}
@@ -4917,12 +4915,29 @@ ${v.hasNextBooking ? `━━━━━━━━━━━━━━
   let msgState = { cust: null, booking: null, matched: null, deductedAmt: 0, tpl: 0 };
 
   function msgDigits(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+  // [v12] 예약↔고객 본인 매칭 — 공유 회원권은 custNo·연락처를 공유하므로 이름이 다르면 남의 예약이다.
+  //  · 예약에 이름이 있으면 이름(정확 일치 또는 마스킹 일치)만 인정 → 이름이 다르면 custNo/phone이 같아도 불인정
+  //  · 예약 이름이 비어 있을 때만 custNo/연락처 뒷자리로 보조 매칭
+  function msgNameSame(a, b) {
+    const x = String(a || "").trim(), y = String(b || "").trim();
+    if (!x || !y) return false;
+    return x === y || naverMaskMatch(x, y) || naverMaskMatch(y, x);
+  }
+  function bkBelongsToCust(b, c) {
+    if (!b || !c) return false;
+    const bn = String(b.name || "").trim();
+    if (bn) return msgNameSame(bn, c.name);
+    const cNo = String(c.custNo || "").trim();
+    if (b.custNo && cNo && String(b.custNo).trim() === cNo) return true;
+    const cPh = msgDigits(c.phone), bPh = msgDigits(b.phone);
+    return Boolean(cPh.length >= 8 && bPh.slice(-8) === cPh.slice(-8));
+  }
   function msgWon(n) { return String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
   function msgFindCustomer(customers, ref) {
     if (!ref) return null;
     if (ref.custId) { const c = customers.find(x => x.id === ref.custId); if (c) return c; }
-    if (ref.custNo) { const c = customers.find(x => String(x.custNo || "") === String(ref.custNo)); if (c) return c; }
+    // [v12] 이름이 있으면 이름이 같은 고객만 — 공유 회원권 custNo가 같아도 이름이 다르면 남
     const nm = String(ref.name || "").trim();
     if (nm) {
       let c = customers.find(x => String(x.name || "").trim() === nm);
@@ -4933,10 +4948,12 @@ ${v.hasNextBooking ? `━━━━━━━━━━━━━━
       });
       if (c) return c;
     }
+    const allow = nm ? (x => !String(x.name || "").trim()) : (() => true);
+    if (ref.custNo) { const c = customers.find(x => allow(x) && String(x.custNo || "") === String(ref.custNo)); if (c) return c; }
     const ph = msgDigits(ref.phone);
     if (ph.length >= 8) {
       const last = ph.slice(-8);
-      const c = customers.find(x => msgDigits(x.phone).slice(-8) === last);
+      const c = customers.find(x => allow(x) && msgDigits(x.phone).slice(-8) === last);
       if (c) return c;
     }
     return null;
@@ -4945,19 +4962,10 @@ ${v.hasNextBooking ? `━━━━━━━━━━━━━━
   function msgBookingsOf(customers, cust) {
     if (!cust) return [];
     const { bookings } = loadAll();
-    const cNo = String(cust.custNo || "").trim();
-    const cNm = String(cust.name || "").trim();
-    const cPh = msgDigits(cust.phone);
     return bookings.filter(b => {
       if (!b || !b.date) return false;
       if (b.status === "취소" || b.status === "예약마감" || String(b.name || "").includes("개인일정")) return false;
-      if (b.custNo && cNo && String(b.custNo).trim() === cNo) return true;
-      if (b.name && cNm) {
-        const bn = String(b.name).trim();
-        if (bn === cNm || naverMaskMatch(bn, cNm) || naverMaskMatch(cNm, bn)) return true;
-      }
-      const bPh = msgDigits(b.phone);
-      return Boolean(cPh.length >= 8 && bPh.slice(-8) === cPh.slice(-8));
+      return bkBelongsToCust(b, cust);
     }).sort((a, b) => (String(a.date) + String(a.time || "")).localeCompare(String(b.date) + String(b.time || "")));
   }
 
