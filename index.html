@@ -727,15 +727,28 @@
   .cr-row3 { display: grid; grid-template-columns: 1.05fr 1.15fr .68fr; gap: 7px; }
   .cr-sec-title { font-size: 12px; font-weight: 800; color: var(--burgundy); margin: 1px 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
   .cr-sec-title small { font-size: 10.5px; font-weight: 500; color: var(--muted); }
-  .cr-dotrow { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dashed #E3D8C8; }
+  .cr-dotrow { display: flex; align-items: center; gap: 5px; padding: 4px 0; border-bottom: 1px dashed #E3D8C8; }
   .cr-dotrow:last-child { border-bottom: 0; }
-  .cr-dotrow .cr-dn { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--navy); min-width: 0; }
-  .cr-dotrow .cr-ds { font-size: 10.5px; font-weight: 600; color: #9A7A40; width: 52px; text-align: right; flex: none; }
-  .cr-dots { display: flex; gap: 2px; flex: none; }
-  .cr-dots button { width: 25px; height: 25px; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cr-dotrow .cr-dn { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--navy); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cr-dotrow .cr-ds { font-size: 10.5px; font-weight: 600; color: #9A7A40; width: 48px; text-align: right; flex: none; white-space: nowrap; }
+  .cr-dots { display: flex; gap: 0; flex: none; }
+  .cr-dots button { width: 23px; height: 25px; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .cr-dots button i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #E3D9CB; }
   .cr-dots button.on i { background: var(--burgundy); }
   .cr-dots button:active { transform: scale(0.9); }
+  /* [v2] 좋음 · 보통 · 집중 상태 배지 */
+  .cr-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 23px; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.01em; border: 1px solid transparent; white-space: nowrap; transition: background .12s, color .12s; }
+  .cr-badge.good { background: #E7EEE9; color: #3D5A50; border-color: #C3D5CB; }
+  .cr-badge.mid { background: #F1ECE3; color: #73685C; border-color: #DED4C3; }
+  .cr-badge.focus { background: #5B1924; color: #FDF8EE; border-color: #5B1924; }
+  .cr-sub-note { font-size: 10.5px; color: #A38B60; font-weight: 600; margin: -2px 0 5px; line-height: 1.35; }
+  /* [v2] 리포트 발송됨 ✓ */
+  .cr-sent-bar { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; padding: 8px 9px; border-radius: 12px; background: #FAF6EF; border: 1px solid var(--border); }
+  .cr-sent-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #F1ECE3; color: #73685C; border: 1px solid #DED4C3; white-space: nowrap; }
+  .cr-sent-chip.sent { background: #5B1924; color: #FDF8EE; border-color: #5B1924; box-shadow: 0 2px 7px rgba(91, 25, 36, 0.24); }
+  .cr-sent-time { flex: 1; min-width: 0; font-size: 10.5px; color: var(--muted); line-height: 1.35; word-break: keep-all; }
+  .cr-sent-btn { flex: none; padding: 6px 9px; border-radius: 9px; border: 1px solid #C9BBA6; background: #FFFFFF; color: var(--burgundy); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .ch-sent-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #E7EEE9; color: #3D5A50; border: 1px solid #C3D5CB; vertical-align: 1px; white-space: nowrap; }
   .cr-press { display: none; align-items: center; gap: 8px; margin: 7px 0 7px; }
   .cr-press > span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
   .cr-seg { display: flex; gap: 5px; margin-left: auto; }
@@ -1312,6 +1325,7 @@
       </div>
       <div class="cr-card">
         <div class="cr-sec-title">01 상태 체크 <small>점을 눌러 1~5단계 조정</small></div>
+        <div class="cr-sub-note" id="crItemNote">봄텍 A-ONE Smart 8항목 기준 · 항목별 상태 좋음 / 보통 / 집중</div>
         <div id="crDots"></div>
         <div class="cr-press" id="crPressWrap">
           <span>압 강도</span>
@@ -1333,7 +1347,12 @@
         <label>원장 한마디<textarea id="crDirector" rows="3"></textarea></label>
       </div>
       <div class="cr-preview-head">미리보기 <span id="crRenderState"></span></div>
-      <div class="cr-canvas-wrap"><canvas id="crCanvas" width="1080" height="1528"></canvas></div>
+      <div class="cr-canvas-wrap"><canvas id="crCanvas" width="1240" height="1754"></canvas></div>
+      <div class="cr-sent-bar" id="crSentBar">
+        <span class="cr-sent-chip" id="crSentChip">아직 발송 전</span>
+        <span class="cr-sent-time" id="crSentTime"></span>
+        <button type="button" class="cr-sent-btn" id="crSentToggle">발송됨으로 표시</button>
+      </div>
       <div class="cr-actions">
         <button type="button" class="btn-blue" id="crSavePng">📥 이미지 저장 (PNG)</button>
         <button type="button" class="btn-sm" id="crShare">📤 카톡으로 공유</button>
@@ -3548,12 +3567,16 @@
   const chartModal = document.getElementById("chartModal");
   function renderChartLogs(c) {
     const logs = (c.careLogs || []).slice().reverse();
+    // [v2] 리포트 발송됨 ✓ — 같은 날짜의 리포트(careReports)가 발송 상태거나 기록에 reportSent가 찍혔으면 칩 표시
+    const sentDates = {};
+    (Array.isArray(c.careReports) ? c.careReports : []).forEach(r => { if (r && r.sentAt && r.date) sentDates[r.date] = true; });
     document.getElementById("chLogs").innerHTML = logs.length
       ? logs.map((lg, idx) => {
           const origIdx = (c.careLogs || []).length - 1 - idx;
+          const sentChip = (lg.reportSent || sentDates[lg.date]) ? ' <span class="ch-sent-chip">리포트 ✓</span>' : "";
           return `<div style="background:#FAF6EF;border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;font-weight:700;color:var(--blue);margin-bottom:3px;">
-            <span style="min-width:0;">${lg.date} · ${lg.program || "관리"} (${lg.pressure || "중간"})</span>
+            <span style="min-width:0;">${lg.date} · ${lg.program || "관리"} (${lg.pressure || "중간"})${sentChip}</span>
             <span style="display:inline-flex;gap:4px;flex:none;">
               <button type="button" class="btn-sm ch-report-btn" data-logidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;border-color:#B89658;color:#5B1924;background:#FFFDF8;font-weight:700;">📋 리포트</button>
               <button type="button" class="btn-sm ch-del-btn" data-delidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;color:#A63A44;">삭제</button>
@@ -3710,6 +3733,78 @@
     crToast._t = setTimeout(function () { el.className = isWarn ? "warn" : ""; }, 3200);
   }
 
+  /* ── [v2] 지난 회차 대비 · 리포트 발송됨 ✓ — 같은 고객(cid)의 케어리포트 기록만 본다 (공유 회원권 타인 기록 제외) ── */
+  function crReportRecord(c, dateStr, kind) {
+    const list = Array.isArray(c && c.careReports) ? c.careReports : [];
+    return list.find(r => r && r.date === dateStr && r.kind === kind) || null;
+  }
+  function crFindPrevReport(c, kind, dateStr) {
+    const list = Array.isArray(c && c.careReports) ? c.careReports : [];
+    const cands = list.filter(r => r && r.levels && r.kind === kind && r.date && String(r.date) < String(dateStr));
+    cands.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+    return cands[0] || null;
+  }
+  function crFmtStamp(iso) {
+    const d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return "";
+    const p = n => String(n).padStart(2, "0");
+    return (d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function crUpdateSentUI() {
+    const chip = document.getElementById("crSentChip");
+    const time = document.getElementById("crSentTime");
+    const btn = document.getElementById("crSentToggle");
+    if (!chip || !btn || !crState) return;
+    const sent = !!crState.sentAt;
+    chip.className = "cr-sent-chip" + (sent ? " sent" : "");
+    chip.textContent = sent ? "리포트 발송됨 ✓" : "아직 발송 전";
+    time.textContent = sent ? (crFmtStamp(crState.sentAt) + " 저장 · 눌러서 취소할 수 있어요") : "PNG 저장·공유하면 자동으로 표시돼요";
+    btn.textContent = sent ? "표시 취소" : "발송됨으로 표시";
+  }
+  // 현재 날짜·종류에 맞는 직전 기록과 발송 상태를 다시 읽는다
+  function crSyncDerived() {
+    if (!crState || !window.CareReport) return;
+    const p = crFindPrevReport(crState.c, crState.kind, crState.date);
+    crState.prev = p ? { date: p.date, kind: p.kind, levels: p.levels } : null;
+    const rec = crReportRecord(crState.c, crState.date, crState.kind);
+    crState.sentAt = rec && rec.sentAt ? rec.sentAt : "";
+    crUpdateSentUI();
+  }
+  // mode: true → 발송됨 ✓ / false → 표시 취소 / 'keep' → 점수 스냅샷만 갱신
+  function crSaveReportState(mode) {
+    if (!crState || !window.CareReport) return false;
+    const raw = localStorage.getItem(crState.cid);
+    if (!raw) return false;
+    let c;
+    try { c = JSON.parse(raw); } catch (e) { return false; }
+    if (!Array.isArray(c.careReports)) c.careReports = [];
+    let rec = c.careReports.find(r => r && r.date === crState.date && r.kind === crState.kind);
+    if (!rec) { rec = { date: crState.date, kind: crState.kind, sentAt: "" }; c.careReports.push(rec); }
+    const K = window.CareReport.KINDS[crState.kind];
+    rec.program = crState.program || "";
+    rec.levels = {};
+    K.items.forEach(it => { rec.levels[it.id] = Math.max(1, Math.min(5, Math.round(Number(crState.levels[it.id]) || it.base))); });
+    rec.updatedAt = new Date().toISOString();
+    if (mode === true) rec.sentAt = new Date().toISOString();
+    else if (mode === false) rec.sentAt = "";
+    // 차팅 기록 카드용 선택 필드(기존 스키마에 없던 optional 필드 — 기존 데이터와 100% 호환)
+    const sent = !!rec.sentAt;
+    const curProg = String(crState.program || "").trim();
+    (c.careLogs || []).forEach(lg => {
+      if (lg && lg.date === crState.date && String(lg.program || "").trim() === curProg) {
+        lg.reportSent = sent;
+        lg.crSentAt = rec.sentAt || "";
+      }
+    });
+    localStorage.setItem(crState.cid, JSON.stringify(c));
+    crState.c = c;
+    crSyncDerived();
+    try {
+      if (chartModal && chartModal.classList.contains("open") && document.getElementById("chCid").value === crState.cid) renderChartLogs(c);
+    } catch (e) {}
+    return true;
+  }
+
   function crLoadReady() {
     if (crReadyPromise) return crReadyPromise;
     const CR = window.CareReport;
@@ -3818,7 +3913,8 @@
       aroma: src.aroma || "", careDetail: src.careDetail || "", note: src.note || "",
       levels, pressure: CR.mapPressure(src.pressure),
       nextDate, nextSub, nextProg, nextFromBooking, nextTouched: false,
-      director: CR.defaultDirectorNote(kind, levels), directorTouched: false
+      director: CR.defaultDirectorNote(kind, levels), directorTouched: false,
+      prev: null, sentAt: ""
     };
     document.getElementById("crName").value = crState.customerName;
     document.getElementById("crMask").checked = true;
@@ -3830,6 +3926,7 @@
     document.getElementById("crNote").value = crState.note;
     document.getElementById("crNextDate").value = crState.nextDate;
     document.getElementById("crDirector").value = crState.director;
+    crSyncDerived();
     crRenderControls();
     crUpdateNextHint();
     careReportModal.classList.add("open");
@@ -3842,14 +3939,18 @@
   function crRenderControls() {
     if (!crState) return;
     const K = window.CareReport.KINDS[crState.kind];
+    const CR = window.CareReport;
     document.querySelectorAll("#crKind button").forEach(b => b.classList.toggle("on", b.dataset.kind === crState.kind));
+    const inNote = document.getElementById("crItemNote");
+    if (inNote) inNote.textContent = crState.kind === "skin" ? "봄텍 A-ONE Smart 8항목 기준 · 항목별 상태 좋음 / 보통 / 집중" : "항목별 상태 좋음 / 보통 / 집중";
     const box = document.getElementById("crDots");
     box.innerHTML = K.items.map(it => {
       const lv = Math.max(1, Math.min(5, Number(crState.levels[it.id]) || it.base));
+      const bd = CR.badgeOf(it, lv);
       const dots = [1, 2, 3, 4, 5].map(n =>
         `<button type="button" class="${n <= lv ? "on" : ""}" data-item="${it.id}" data-lv="${n}" aria-label="${it.name} ${n}점" aria-pressed="${n === lv}"><i></i></button>`
       ).join("");
-      return `<div class="cr-dotrow"><span class="cr-dn">${it.name}</span><span class="cr-ds">${it.states[lv - 1]}</span><span class="cr-dots">${dots}</span></div>`;
+      return `<div class="cr-dotrow"><span class="cr-dn">${it.name}</span><span class="cr-ds">${it.states[lv - 1]}</span><span class="cr-dots">${dots}</span><span class="cr-badge ${bd.key}">${bd.label}</span></div>`;
     }).join("");
     box.querySelectorAll("button[data-item]").forEach(btn => {
       btn.onclick = () => {
@@ -3896,6 +3997,7 @@
       crState.director = CR.defaultDirectorNote(kind, crState.levels);
       document.getElementById("crDirector").value = crState.director;
     }
+    crSyncDerived();
     crRenderControls();
     crRequestRender();
   }
@@ -3918,7 +4020,8 @@
       pressure: st.pressure,
       nextDate: st.nextDate,
       nextSub: st.nextSub,
-      director: st.director
+      director: st.director,
+      prev: st.prev || null
     };
   }
 
@@ -3931,12 +4034,13 @@
     if (!crState || !window.CareReport) return;
     const cv = document.getElementById("crCanvas");
     try {
-      window.CareReport.draw(cv, crBuildModel(), crAssets);
+      const res = window.CareReport.draw(cv, crBuildModel(), crAssets);
+      if (res && res.metrics) window.__crLastMetrics = res.metrics;
     } catch (e) {
       console.warn("care report draw failed", e);
     }
     const stEl = document.getElementById("crRenderState");
-    if (stEl) stEl.textContent = crAssets ? "1080×1528 PNG · 실시간 반영" : "에셋 불러오는 중…";
+    if (stEl) stEl.textContent = crAssets ? "1240×1754 PNG · 실시간 반영" : "에셋 불러오는 중…";
   }
 
   function crFileName() {
@@ -3963,6 +4067,13 @@
     });
   }
 
+  document.getElementById("crSentToggle").onclick = () => {
+    if (!crState) return;
+    const nextSent = !crState.sentAt;
+    if (!crSaveReportState(nextSent)) { crToast("발송 상태를 저장하지 못했어요. 다시 시도해 주세요.", true); return; }
+    crToast(crState.sentAt ? "리포트 발송됨 ✓ 으로 표시했어요" : "리포트 발송 표시를 취소했어요");
+  };
+
   document.getElementById("crSavePng").onclick = () => {
     if (!crState) return;
     crRenderNow();
@@ -3977,7 +4088,8 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      crToast("케어 리포트 PNG를 저장했어요");
+      crSaveReportState(true);
+      crToast("케어 리포트 PNG를 저장했어요 · 리포트 발송됨 ✓");
     });
   };
 
@@ -3990,6 +4102,7 @@
       if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: "얼굴빛 케어 리포트", text: "오늘의 케어 리포트를 보내 드려요." });
+          crSaveReportState(true);
         } catch (err) {
           if (err && err.name !== "AbortError") crToast("공유를 열지 못했어요. 이미지 저장을 눌러 주세요.", true);
         }
@@ -4042,6 +4155,7 @@
       } else {
         crState.nextSub = (crNextSubText(v, crState.nextDate) + (crState.nextFromBooking && crState.nextProg ? " · " + crState.nextProg : "")).trim();
       }
+      crSyncDerived();
       crRequestRender();
     });
     on("crProgram", "input", v => {
