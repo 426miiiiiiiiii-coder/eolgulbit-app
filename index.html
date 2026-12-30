@@ -700,6 +700,58 @@
   @media (max-width: 480px) {
     .nav-btn { padding: 0 4px; font-size: 12.5px; }
   }
+
+  /* ────────────────────────────────────────────────────────────
+     [v11 · 2026-12-30] 케어 리포트 모달 + 폰트(필요할 때만 로드)
+     ──────────────────────────────────────────────────────────── */
+  @font-face { font-family: 'Pretendard'; src: url('./fonts/Pretendard-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pretendard'; src: url('./fonts/Pretendard-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'Pretendard'; src: url('./fonts/Pretendard-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'NotoSerifKR'; src: url('./fonts/NotoSerifKR-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'NotoSerifKR'; src: url('./fonts/NotoSerifKR-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Cormorant'; src: url('./fonts/Cormorant-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'Cormorant'; src: url('./fonts/Cormorant-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+  #careReportModal { z-index: 65; }
+  #careReportModal .cr-sheet { max-width: 560px; }
+  .cr-kind { display: flex; gap: 6px; margin-bottom: 10px; }
+  .cr-kind button { flex: 1; padding: 9px 8px; border-radius: 12px; border: 1.5px solid var(--border); background: #FBF9F5; color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .cr-kind button.on { background: var(--burgundy); color: #FBF6EC; border-color: var(--burgundy); box-shadow: 0 2px 8px rgba(91, 25, 36, 0.22); }
+  .cr-card { background: #FAF6EF; border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px 3px; margin-bottom: 10px; }
+  .cr-card label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .cr-card input[type="text"], .cr-card input[type="date"], .cr-card input[type="number"], .cr-card textarea { margin-bottom: 0; margin-top: 3px; padding: 7px 9px; font-size: 13px; background: #FFFFFF; }
+  .cr-card textarea { min-height: 44px; line-height: 1.45; }
+  .cr-row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+  .cr-row2 .cr-mask { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--burgundy); background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; height: 35px; margin-bottom: 8px; white-space: nowrap; cursor: pointer; }
+  .cr-row2 .cr-mask input { width: auto; margin: 0; padding: 0; }
+  .cr-row3 { display: grid; grid-template-columns: 1.05fr 1.15fr .68fr; gap: 7px; }
+  .cr-sec-title { font-size: 12px; font-weight: 800; color: var(--burgundy); margin: 1px 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .cr-sec-title small { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .cr-dotrow { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dashed #E3D8C8; }
+  .cr-dotrow:last-child { border-bottom: 0; }
+  .cr-dotrow .cr-dn { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--navy); min-width: 0; }
+  .cr-dotrow .cr-ds { font-size: 10.5px; font-weight: 600; color: #9A7A40; width: 52px; text-align: right; flex: none; }
+  .cr-dots { display: flex; gap: 2px; flex: none; }
+  .cr-dots button { width: 25px; height: 25px; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cr-dots button i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #E3D9CB; }
+  .cr-dots button.on i { background: var(--burgundy); }
+  .cr-dots button:active { transform: scale(0.9); }
+  .cr-press { display: none; align-items: center; gap: 8px; margin: 7px 0 7px; }
+  .cr-press > span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .cr-seg { display: flex; gap: 5px; margin-left: auto; }
+  .cr-seg button { width: 48px; height: 29px; border-radius: 7px; border: 1px solid #C9BBA6; background: #FFFFFF; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .cr-seg button.on { background: var(--burgundy); border-color: var(--burgundy); color: #FBF6EC; }
+  .cr-next-row { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; flex-wrap: wrap; }
+  .cr-next-row .btn-sm { flex: none; }
+  .cr-next-row input[type="date"] { flex: 1; min-width: 130px; margin: 0; padding: 6px 8px; font-size: 12.5px; background: #FFFFFF; }
+  .cr-hint { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-bottom: 7px; word-break: keep-all; }
+  .cr-preview-head { font-size: 12px; font-weight: 800; color: var(--burgundy); margin: 2px 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .cr-preview-head span { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .cr-canvas-wrap { background: #EDE7DC; border: 1px solid var(--border); border-radius: 12px; padding: 7px; margin-bottom: 10px; }
+  #crCanvas { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 3px 12px rgba(61, 15, 24, 0.16); }
+  .cr-actions { display: flex; gap: 7px; margin-bottom: 7px; }
+  .cr-actions .btn-blue { flex: 1; padding: 11px 12px; font-size: 13.5px; font-weight: 700; }
+  .cr-actions .btn-sm { flex: 1; padding: 10px 10px; font-size: 13px; font-weight: 700; border-color: var(--gold); color: var(--burgundy); background: #FAF6EF; }
 </style>
 </head>
 <body>
@@ -1226,9 +1278,67 @@
       </div>
       <span class="lbl">특이사항 · 고객 반응 (상세 메모)</span>
       <textarea id="chNote" style="min-height:56px;" placeholder="고객 반응, 홈케어 안내, 특이사항 등"></textarea>
-      <button class="btn-blue" id="chSave" type="button" style="width:100%; margin-bottom:14px;">오늘 차팅 저장하기</button>
+      <button class="btn-blue" id="chSave" type="button" style="width:100%; margin-bottom:8px;">오늘 차팅 저장하기</button>
+      <button class="btn-sm" id="chReportBtn" type="button" style="width:100%; margin-bottom:14px; padding:10px 12px; font-size:13px; font-weight:700; background:#FAF6EF; border-color:#B89658; color:#5B1924;">📋 케어 리포트</button>
       <div style="font-weight:700; font-size:12.5px; margin-bottom:6px; border-top:1px solid var(--border); padding-top:10px;">누적 1:1 차팅 기록</div>
       <div id="chLogs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CARE REPORT (차팅 연동 · 사진 없는 피부/바디 케어 리포트) -->
+  <div class="modal-bg" id="careReportModal">
+    <div class="modal-sheet cr-sheet">
+      <div class="modal-head">
+        <h3>📋 케어 리포트</h3>
+        <button class="btn-sm" type="button" data-close="careReportModal">닫기</button>
+      </div>
+      <div class="cr-kind" id="crKind">
+        <button type="button" data-kind="skin" class="on">얼굴빛 케어 리포트</button>
+        <button type="button" data-kind="body">체형빛 케어 리포트</button>
+      </div>
+      <div class="cr-card">
+        <div class="cr-row2">
+          <label>고객명<input type="text" id="crName" autocomplete="off" /></label>
+          <label class="cr-mask" title="이름 가리기 (김○○ 고객님)"><input type="checkbox" id="crMask" checked /> 이름 가리기</label>
+        </div>
+        <div class="cr-row3">
+          <label>관리일<input type="date" id="crDate" /></label>
+          <label>프로그램<input type="text" id="crProgram" autocomplete="off" /></label>
+          <label>소요(분)<input type="number" id="crDuration" min="0" step="5" inputmode="numeric" /></label>
+        </div>
+        <label>오늘의 아로마<input type="text" id="crAroma" autocomplete="off" placeholder="예: 라벤더 · 베르가못 (진정 블렌딩)" /></label>
+        <label>케어 내용 (오늘 진행 순서)<textarea id="crCare" rows="2" placeholder="예: 클렌징 → 아로마 → 데콜테 → 페이스수기 → 모델링팩"></textarea></label>
+        <label>마무리 메모 (상세 메모)<textarea id="crNote" rows="2" placeholder="예: 장벽 크림 듬뿍 · 각질 제거는 쉬어요"></textarea></label>
+      </div>
+      <div class="cr-card">
+        <div class="cr-sec-title">01 상태 체크 <small>점을 눌러 1~5단계 조정</small></div>
+        <div id="crDots"></div>
+        <div class="cr-press" id="crPressWrap">
+          <span>압 강도</span>
+          <div class="cr-seg" id="crPressSeg">
+            <button type="button" data-press="약">약</button>
+            <button type="button" data-press="중">중</button>
+            <button type="button" data-press="강">강</button>
+          </div>
+        </div>
+      </div>
+      <div class="cr-card">
+        <div class="cr-sec-title">다음 추천 관리일</div>
+        <div class="cr-next-row">
+          <button type="button" class="btn-sm cr-quick" data-add="14">2주 뒤</button>
+          <button type="button" class="btn-sm cr-quick" data-add="21">3주 뒤</button>
+          <input type="date" id="crNextDate" />
+        </div>
+        <div class="cr-hint" id="crNextHint"></div>
+        <label>원장 한마디<textarea id="crDirector" rows="3"></textarea></label>
+      </div>
+      <div class="cr-preview-head">미리보기 <span id="crRenderState"></span></div>
+      <div class="cr-canvas-wrap"><canvas id="crCanvas" width="1080" height="1528"></canvas></div>
+      <div class="cr-actions">
+        <button type="button" class="btn-blue" id="crSavePng">📥 이미지 저장 (PNG)</button>
+        <button type="button" class="btn-sm" id="crShare">📤 카톡으로 공유</button>
+      </div>
+      <div class="cr-hint">저장한 PNG는 갤러리·다운로드에 담겨요. 카톡에 그대로 붙여 보내면 돼요. (사진 없음 · 이름 가리기 기본 ON)</div>
     </div>
   </div>
 
@@ -1357,6 +1467,7 @@
 
   <div id="naverToast" role="status" aria-live="polite"></div>
 
+<script src="./care-report.js"></script>
 <script>
   /* ────────────────────────────────────────────────────────────
      [PWA] 데이터 저장소 — window.__PWA_STORE__
@@ -3441,9 +3552,12 @@
       ? logs.map((lg, idx) => {
           const origIdx = (c.careLogs || []).length - 1 - idx;
           return `<div style="background:#FAF6EF;border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--blue);margin-bottom:3px;">
-            <span>${lg.date} · ${lg.program || "관리"} (${lg.pressure || "중간"})</span>
-            <button type="button" class="btn-sm ch-del-btn" data-delidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;color:#A63A44;">삭제</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;font-weight:700;color:var(--blue);margin-bottom:3px;">
+            <span style="min-width:0;">${lg.date} · ${lg.program || "관리"} (${lg.pressure || "중간"})</span>
+            <span style="display:inline-flex;gap:4px;flex:none;">
+              <button type="button" class="btn-sm ch-report-btn" data-logidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;border-color:#B89658;color:#5B1924;background:#FFFDF8;font-weight:700;">📋 리포트</button>
+              <button type="button" class="btn-sm ch-del-btn" data-delidx="${origIdx}" style="padding:2px 7px;font-size:10.5px;color:#A63A44;">삭제</button>
+            </span>
           </div>
           ${lg.skin ? `<div><b>컨디션:</b> ${lg.skin}</div>` : ""}
           ${lg.aroma ? `<div><b>아로마:</b> ${lg.aroma}</div>` : ""}
@@ -3463,6 +3577,14 @@
         localStorage.setItem(c.id, JSON.stringify(latest));
         renderChartLogs(latest);
         renderAll();
+      };
+    });
+    document.querySelectorAll(".ch-report-btn").forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.logidx);
+        const cur = JSON.parse(localStorage.getItem(c.id));
+        const entry = (cur.careLogs || [])[i];
+        if (entry) openCareReportModal(c.id, entry);
       };
     });
   }
@@ -3566,6 +3688,403 @@
       bkModal.classList.remove("open");
       openChartModal(m.id, document.getElementById("bkService").value.split("|")[0], document.getElementById("bkDate").value);
     }
+  };
+
+  // ────────────────────────────────────────────────────────────
+  // [v11 · 2026-12-30] 케어 리포트 — 📝 차팅 연동 (사진 없는 피부/바디 리포트)
+  //   · 📝 차팅 모달의 [📋 케어 리포트] → 자동 채움 + 간편 수정 → canvas 1080×1528 → PNG 저장/공유
+  //   · 읽기 전용: 예약·차감·매출·안내문자·설정 로직과 DB는 건드리지 않는다.
+  // ────────────────────────────────────────────────────────────
+  const careReportModal = document.getElementById("careReportModal");
+  let crState = null;
+  let crAssets = null;
+  let crReadyPromise = null;
+  let crRaf = 0;
+
+  function crToast(text, isWarn) {
+    const el = document.getElementById("naverToast");
+    if (!el) return;
+    el.textContent = text;
+    el.className = isWarn ? "show warn" : "show";
+    clearTimeout(crToast._t);
+    crToast._t = setTimeout(function () { el.className = isWarn ? "warn" : ""; }, 3200);
+  }
+
+  function crLoadReady() {
+    if (crReadyPromise) return crReadyPromise;
+    const CR = window.CareReport;
+    if (!CR) { crReadyPromise = Promise.resolve(null); return crReadyPromise; }
+    const fontJobs = (document.fonts && document.fonts.load) ? [
+      document.fonts.load("400 20px Pretendard", "가나다"),
+      document.fonts.load("500 20px Pretendard", "가나다"),
+      document.fonts.load("600 20px Pretendard", "가나다"),
+      document.fonts.load("400 20px NotoSerifKR", "가나다"),
+      document.fonts.load("600 20px NotoSerifKR", "가나다"),
+      document.fonts.load("500 20px Cormorant", "CARE"),
+      document.fonts.load("600 20px Cormorant", "CARE")
+    ].map(p => p.catch(() => null)) : [];
+    const assetJob = CR.loadAssets().then(a => { crAssets = a; return a; }).catch(() => null);
+    crReadyPromise = Promise.all([assetJob, Promise.all(fontJobs)]).then(() => { crRenderNow(); return crAssets; });
+    return crReadyPromise;
+  }
+
+  function crCollectFormEntry() {
+    const v = id => { const el = document.getElementById(id); return el ? String(el.value || "") : ""; };
+    const entry = {
+      date: v("chDate"), program: v("chProg"), skin: v("chSkin").trim(), aroma: v("chAroma").trim(),
+      careDetail: v("chCareDetail").trim(), pressure: v("chPress"), next: v("chNext").trim(), note: v("chNote").trim()
+    };
+    return (entry.skin || entry.aroma || entry.careDetail || entry.next || entry.note) ? entry : null;
+  }
+
+  function crProgramDuration(name) {
+    try {
+      const p = loadPrograms().items.find(x => x.name === String(name || "").trim());
+      if (p && Number(p.duration) > 0) return Number(p.duration);
+    } catch (e) {}
+    return 0;
+  }
+
+  function crFindNextBooking(c, visitDate) {
+    try {
+      const { bookings } = loadAll();
+      const nm = String(c.name || "").trim();
+      return bookings.filter(b => b && b.date && b.date > visitDate
+        && ["취소", "예약마감", "노쇼", "시술완료"].indexOf(b.status) === -1
+        && !String(b.name || "").includes("개인일정") && !String(b.name || "").includes("시간 마감")
+        && ((c.custNo && b.custNo === c.custNo) || (nm && b.name === nm)))
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0] || null;
+    } catch (e) { return null; }
+  }
+
+  function crNextSubText(visitDate, nextDate) {
+    const diff = window.CareReport.diffDays(visitDate, nextDate);
+    if (diff <= 0) return "";
+    if (diff < 7) return diff + "일 뒤";
+    return Math.round(diff / 7) + "주 뒤";
+  }
+
+  function crFindBookingDuration(c, visitDate, program) {
+    try {
+      const { bookings } = loadAll();
+      const nm = String(c.name || "").trim();
+      const bk = bookings.find(b => b && b.date === visitDate
+        && ((c.custNo && b.custNo === c.custNo) || (nm && b.name === nm))
+        && String(b.serviceName || b.service || "").includes(program));
+      if (bk && Number(bk.duration) > 0) return Number(bk.duration);
+    } catch (e) {}
+    return 0;
+  }
+
+  function openCareReportModal(cid, entry) {
+    const raw = localStorage.getItem(cid);
+    if (!raw || !window.CareReport) return;
+    let c;
+    try { c = JSON.parse(raw); } catch (e) { return; }
+    const CR = window.CareReport;
+    const chDateVal = (document.getElementById("chDate") && document.getElementById("chDate").value) || fmtDate(new Date());
+    const chProgVal = (document.getElementById("chProg") && document.getElementById("chProg").value) || "정돈(결)";
+    const chPressVal = (document.getElementById("chPress") && document.getElementById("chPress").value) || "중간";
+    let src = entry || crCollectFormEntry();
+    if (!src) {
+      const logs = (c.careLogs || []).filter(l => l && l.date === chDateVal);
+      if (logs.length) src = logs[logs.length - 1];
+    }
+    if (!src) {
+      src = { date: chDateVal, program: chProgVal, skin: "", aroma: "", careDetail: "", pressure: chPressVal, next: "", note: "" };
+    }
+    const visitDate = src.date || chDateVal;
+    const program = String(src.program || "").trim() || chProgVal;
+    const kind = CR.detectKind(program);
+    let dur = crProgramDuration(program);
+    if (!dur) dur = crFindBookingDuration(c, visitDate, program);
+    if (!dur) dur = kind === "body" ? 90 : 60;
+    const tags = String(src.skin || "");
+    const levels = CR.autoLevels(kind, { skin: tags, careDetail: src.careDetail, note: src.note, next: src.next });
+    const nb = crFindNextBooking(c, visitDate);
+    let nextDate, nextSub, nextFromBooking = false, nextProg = "";
+    if (nb) {
+      nextFromBooking = true;
+      nextProg = String(nb.serviceName || nb.service || "").trim();
+      nextDate = nb.date;
+      nextSub = (crNextSubText(visitDate, nb.date) + (nextProg ? " · " + nextProg : "")).trim();
+    } else {
+      const addN = kind === "body" ? 14 : 21;
+      nextDate = CR.addDays(visitDate, addN);
+      nextSub = (addN / 7) + "주 뒤";
+    }
+    crState = {
+      cid, c, customerName: String(c.name || "").trim(), tags: tags,
+      kind, kindTouched: false, mask: true,
+      date: visitDate, program, duration: dur,
+      aroma: src.aroma || "", careDetail: src.careDetail || "", note: src.note || "",
+      levels, pressure: CR.mapPressure(src.pressure),
+      nextDate, nextSub, nextProg, nextFromBooking, nextTouched: false,
+      director: CR.defaultDirectorNote(kind, levels), directorTouched: false
+    };
+    document.getElementById("crName").value = crState.customerName;
+    document.getElementById("crMask").checked = true;
+    document.getElementById("crDate").value = crState.date;
+    document.getElementById("crProgram").value = crState.program;
+    document.getElementById("crDuration").value = String(crState.duration || "");
+    document.getElementById("crAroma").value = crState.aroma;
+    document.getElementById("crCare").value = crState.careDetail;
+    document.getElementById("crNote").value = crState.note;
+    document.getElementById("crNextDate").value = crState.nextDate;
+    document.getElementById("crDirector").value = crState.director;
+    crRenderControls();
+    crUpdateNextHint();
+    careReportModal.classList.add("open");
+    const sheet = careReportModal.querySelector(".modal-sheet");
+    if (sheet) sheet.scrollTop = 0;
+    crRequestRender();
+    crLoadReady();
+  }
+
+  function crRenderControls() {
+    if (!crState) return;
+    const K = window.CareReport.KINDS[crState.kind];
+    document.querySelectorAll("#crKind button").forEach(b => b.classList.toggle("on", b.dataset.kind === crState.kind));
+    const box = document.getElementById("crDots");
+    box.innerHTML = K.items.map(it => {
+      const lv = Math.max(1, Math.min(5, Number(crState.levels[it.id]) || it.base));
+      const dots = [1, 2, 3, 4, 5].map(n =>
+        `<button type="button" class="${n <= lv ? "on" : ""}" data-item="${it.id}" data-lv="${n}" aria-label="${it.name} ${n}점" aria-pressed="${n === lv}"><i></i></button>`
+      ).join("");
+      return `<div class="cr-dotrow"><span class="cr-dn">${it.name}</span><span class="cr-ds">${it.states[lv - 1]}</span><span class="cr-dots">${dots}</span></div>`;
+    }).join("");
+    box.querySelectorAll("button[data-item]").forEach(btn => {
+      btn.onclick = () => {
+        if (!crState) return;
+        crState.levels[btn.dataset.item] = Number(btn.dataset.lv);
+        if (!crState.directorTouched) {
+          crState.director = window.CareReport.defaultDirectorNote(crState.kind, crState.levels);
+          document.getElementById("crDirector").value = crState.director;
+        }
+        crRenderControls();
+        crRequestRender();
+      };
+    });
+    document.getElementById("crPressWrap").style.display = crState.kind === "body" ? "flex" : "none";
+    document.querySelectorAll("#crPressSeg button").forEach(b => b.classList.toggle("on", b.dataset.press === crState.pressure));
+  }
+
+  function crUpdateNextHint() {
+    const el = document.getElementById("crNextHint");
+    if (!el || !crState) return;
+    if (crState.nextFromBooking) {
+      el.textContent = "예약앱의 다음 예약(" + crState.nextDate + ")에서 자동으로 채웠어요. 바꾸려면 2주 뒤·3주 뒤 또는 날짜를 선택하세요.";
+    } else if (crState.nextTouched) {
+      el.textContent = "선택한 날짜로 반영됐어요.";
+    } else {
+      el.textContent = "예약앱에 다음 예약이 없어 기본값으로 채웠어요. 2주 뒤·3주 뒤 버튼으로 간단히 바꿀 수 있어요.";
+    }
+  }
+
+  function crSwitchKind(kind, auto) {
+    if (!crState || !window.CareReport || crState.kind === kind) return;
+    const CR = window.CareReport;
+    crState.kind = kind;
+    crState.kindTouched = !auto;
+    crState.levels = CR.autoLevels(kind, { skin: crState.tags, careDetail: crState.careDetail, note: crState.note, next: "" });
+    if (!crState.nextTouched && !crState.nextFromBooking) {
+      const addN = kind === "body" ? 14 : 21;
+      crState.nextDate = CR.addDays(crState.date, addN);
+      crState.nextSub = (addN / 7) + "주 뒤";
+      document.getElementById("crNextDate").value = crState.nextDate;
+      crUpdateNextHint();
+    }
+    if (!crState.directorTouched) {
+      crState.director = CR.defaultDirectorNote(kind, crState.levels);
+      document.getElementById("crDirector").value = crState.director;
+    }
+    crRenderControls();
+    crRequestRender();
+  }
+
+  function crBuildModel() {
+    const st = crState;
+    const CR = window.CareReport;
+    const rawName = String(st.customerName || "").replace(/\s*고객님?$/, "").trim();
+    const dispName = st.mask ? CR.maskName(rawName) : (rawName || "고객");
+    return {
+      kind: st.kind,
+      customer: dispName + " 고객님",
+      date: st.date,
+      program: st.program,
+      duration: st.duration,
+      levels: st.levels,
+      aroma: st.aroma,
+      careDetail: st.careDetail,
+      note: st.note,
+      pressure: st.pressure,
+      nextDate: st.nextDate,
+      nextSub: st.nextSub,
+      director: st.director
+    };
+  }
+
+  function crRequestRender() {
+    if (crRaf) return;
+    crRaf = requestAnimationFrame(function () { crRaf = 0; crRenderNow(); });
+  }
+
+  function crRenderNow() {
+    if (!crState || !window.CareReport) return;
+    const cv = document.getElementById("crCanvas");
+    try {
+      window.CareReport.draw(cv, crBuildModel(), crAssets);
+    } catch (e) {
+      console.warn("care report draw failed", e);
+    }
+    const stEl = document.getElementById("crRenderState");
+    if (stEl) stEl.textContent = crAssets ? "1080×1528 PNG · 실시간 반영" : "에셋 불러오는 중…";
+  }
+
+  function crFileName() {
+    const kindTxt = crState && crState.kind === "body" ? "바디용" : "피부용";
+    const ds = String((crState && crState.date) || fmtDate(new Date())).replace(/[^0-9]/g, "");
+    return "얼굴빛에스테틱_케어리포트_" + kindTxt + "_" + ds + ".png";
+  }
+
+  function crCanvasBlob() {
+    return new Promise(resolve => {
+      const cv = document.getElementById("crCanvas");
+      if (!cv) { resolve(null); return; }
+      if (cv.toBlob) {
+        cv.toBlob(b => resolve(b), "image/png");
+        return;
+      }
+      try {
+        const d = cv.toDataURL("image/png");
+        const bin = atob(d.split(",")[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: "image/png" }));
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  document.getElementById("crSavePng").onclick = () => {
+    if (!crState) return;
+    crRenderNow();
+    crCanvasBlob().then(blob => {
+      if (!blob) { crToast("이미지를 만들지 못했어요. 다시 시도해 주세요.", true); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = crFileName();
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      crToast("케어 리포트 PNG를 저장했어요");
+    });
+  };
+
+  document.getElementById("crShare").onclick = () => {
+    if (!crState) return;
+    crRenderNow();
+    crCanvasBlob().then(async blob => {
+      if (!blob) { crToast("이미지를 만들지 못했어요.", true); return; }
+      const file = new File([blob], crFileName(), { type: "image/png" });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "얼굴빛 케어 리포트", text: "오늘의 케어 리포트를 보내 드려요." });
+        } catch (err) {
+          if (err && err.name !== "AbortError") crToast("공유를 열지 못했어요. 이미지 저장을 눌러 주세요.", true);
+        }
+      } else {
+        crToast("카톡 공유는 폰에서 열려요. 이미지 저장을 눌러 주세요.", true);
+      }
+    });
+  };
+
+  document.querySelectorAll("#crKind button").forEach(btn => {
+    btn.addEventListener("click", () => crSwitchKind(btn.dataset.kind, false));
+  });
+  document.querySelectorAll(".cr-quick").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!crState) return;
+      const n = Number(btn.dataset.add) || 14;
+      crState.nextDate = window.CareReport.addDays(crState.date, n);
+      crState.nextSub = (n / 7) + "주 뒤";
+      crState.nextTouched = true;
+      crState.nextFromBooking = false;
+      document.getElementById("crNextDate").value = crState.nextDate;
+      crUpdateNextHint();
+      crRequestRender();
+    });
+  });
+  document.querySelectorAll("#crPressSeg button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!crState) return;
+      crState.pressure = btn.dataset.press;
+      document.querySelectorAll("#crPressSeg button").forEach(b => b.classList.toggle("on", b === btn));
+      crRequestRender();
+    });
+  });
+
+  (function bindCareReportInputs() {
+    const on = (id, ev, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, () => { if (crState) fn(el.value, el); });
+    };
+    on("crName", "input", v => { crState.customerName = v; crRequestRender(); });
+    on("crMask", "change", (v, el) => { crState.mask = !!el.checked; crRequestRender(); });
+    on("crDate", "change", v => {
+      if (!v) return;
+      crState.date = v;
+      if (!crState.nextTouched && !crState.nextFromBooking) {
+        const addN = crState.kind === "body" ? 14 : 21;
+        crState.nextDate = window.CareReport.addDays(v, addN);
+        crState.nextSub = (addN / 7) + "주 뒤";
+        document.getElementById("crNextDate").value = crState.nextDate;
+      } else {
+        crState.nextSub = (crNextSubText(v, crState.nextDate) + (crState.nextFromBooking && crState.nextProg ? " · " + crState.nextProg : "")).trim();
+      }
+      crRequestRender();
+    });
+    on("crProgram", "input", v => {
+      crState.program = v;
+      const d = crProgramDuration(v);
+      if (d) { crState.duration = d; document.getElementById("crDuration").value = String(d); }
+      if (!crState.kindTouched) {
+        const nk = window.CareReport.detectKind(v);
+        if (nk !== crState.kind) crSwitchKind(nk, true);
+      }
+      crRequestRender();
+    });
+    on("crDuration", "input", v => { crState.duration = Number(v) || 0; crRequestRender(); });
+    on("crAroma", "input", v => { crState.aroma = v; crRequestRender(); });
+    on("crCare", "input", v => { crState.careDetail = v; crRequestRender(); });
+    on("crNote", "input", v => { crState.note = v; crRequestRender(); });
+    on("crNextDate", "change", v => {
+      if (!v) return;
+      crState.nextDate = v;
+      crState.nextTouched = true;
+      crState.nextFromBooking = false;
+      crState.nextSub = crNextSubText(crState.date, v);
+      crUpdateNextHint();
+      crRequestRender();
+    });
+    on("crDirector", "input", v => { crState.director = v; crState.directorTouched = true; crRequestRender(); });
+  })();
+
+  document.querySelectorAll("#careReportModal [data-close]").forEach(btn => {
+    btn.addEventListener("click", () => careReportModal.classList.remove("open"));
+  });
+  careReportModal.addEventListener("click", e => {
+    if (e.target === careReportModal) careReportModal.classList.remove("open");
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && careReportModal.classList.contains("open")) careReportModal.classList.remove("open");
+  });
+
+  document.getElementById("chReportBtn").onclick = () => {
+    const cid = document.getElementById("chCid").value;
+    if (cid) openCareReportModal(cid);
   };
 
   let gridHourH = Number(localStorage.getItem("eb_grid_hour_h")) || 64;
